@@ -1,0 +1,2300 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Метрики РП</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f4f6fb;--surf:#fff;--surf2:#f8fafd;
+  --border:#e4eaf4;--border2:#d0daea;
+  --blue:#2563eb;--blue-light:#eff6ff;--blue-mid:#bfdbfe;
+  --green:#16a34a;--green-light:#f0fdf4;
+  --red:#dc2626;--red-light:#fef2f2;
+  --amber:#d97706;--amber-light:#fffbeb;
+  --purple:#7c3aed;--purple-light:#f5f3ff;
+  --gray:#6b7280;--gray2:#9ca3af;--gray3:#d1d5db;
+  --text:#111827;--text2:#374151;--text3:#6b7280;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+  --shadow2:0 4px 16px rgba(0,0,0,.1),0 1px 4px rgba(0,0,0,.06);
+  --shadow3:0 8px 32px rgba(0,0,0,.12);
+  --r:12px;--r2:8px;--r3:6px;
+}
+html,body{height:100%;font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;overflow:hidden}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--gray3);border-radius:3px}
+.overlay{position:fixed;inset:0;background:rgba(244,246,251,.97);display:flex;align-items:center;justify-content:center;z-index:9000;backdrop-filter:blur(12px)}
+.login-card{width:420px;background:var(--surf);border:1px solid var(--border);border-radius:20px;padding:40px 36px;box-shadow:var(--shadow3);display:flex;flex-direction:column;gap:20px}
+.login-logo{text-align:center}
+.login-logo-icon{width:56px;height:56px;background:linear-gradient(135deg,var(--blue),#3b82f6);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 12px}
+.login-logo h1{font-size:20px;font-weight:800}
+.login-logo p{font-size:13px;color:var(--text3);margin-top:4px}
+.lf label{font-size:12px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px}
+.lf select,.lf input{width:100%;border:1.5px solid var(--border2);border-radius:var(--r2);padding:11px 14px;font-size:14px;font-family:inherit;font-weight:500;background:var(--surf2);color:var(--text);transition:.15s;outline:none}
+.lf select:focus,.lf input:focus{border-color:var(--blue);background:#fff}
+.rop-box{background:var(--purple-light);border:1.5px solid #ddd6fe;border-radius:var(--r2);padding:14px;display:flex;flex-direction:column;gap:10px}
+.rop-box-lbl{font-size:11px;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:.5px}
+.login-err{background:var(--red-light);border:1px solid #fca5a5;border-radius:var(--r3);padding:10px 14px;font-size:13px;color:var(--red);font-weight:500;display:none}
+.btn-login{background:linear-gradient(135deg,var(--blue),#3b82f6);color:#fff;border:none;border-radius:var(--r2);padding:13px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;width:100%;transition:.15s;box-shadow:0 2px 8px rgba(37,99,235,.3)}
+.btn-login:hover{transform:translateY(-1px)}
+.mback{position:fixed;inset:0;background:rgba(17,24,39,.35);display:none;align-items:center;justify-content:center;z-index:8000;backdrop-filter:blur(4px)}
+.mback.open{display:flex}
+.mbox{background:var(--surf);border:1px solid var(--border);border-radius:16px;padding:28px;width:520px;max-width:96vw;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow3);display:flex;flex-direction:column;gap:16px}
+.mbox h3{font-size:17px;font-weight:700}
+.mf label{font-size:12px;font-weight:600;color:var(--text3);display:block;margin-bottom:5px}
+.mi{width:100%;border:1.5px solid var(--border2);border-radius:var(--r3);padding:9px 12px;font-size:13px;font-family:inherit;background:var(--surf2);color:var(--text);transition:.15s;outline:none}
+.mi:focus{border-color:var(--blue);background:#fff}
+.mrow{display:flex;gap:10px;justify-content:flex-end;margin-top:4px}
+.m2c{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hdr{height:52px;background:var(--surf);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:10px;flex-shrink:0;box-shadow:var(--shadow)}
+.hdr-logo{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;flex-shrink:0}
+.hdr-logo-icon{width:30px;height:30px;background:linear-gradient(135deg,var(--blue),#3b82f6);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.hdr-logo span{color:var(--blue)}
+.hdr-div{width:1px;height:22px;background:var(--border);flex-shrink:0}
+.hdr-nav{display:flex;gap:2px;background:var(--surf2);border:1px solid var(--border);border-radius:9px;padding:3px}
+.nb{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--text3);font-family:inherit;transition:.12s;white-space:nowrap}
+.nb:hover{color:var(--text);background:rgba(0,0,0,.04)}
+.nb.active{background:var(--surf);color:var(--blue);box-shadow:var(--shadow);border:1px solid var(--border)}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.sync-st{font-size:11px;color:var(--text3);display:flex;align-items:center;gap:5px}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0}
+.sync-dot.err{background:var(--red)}.sync-dot.load{background:var(--amber);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.uchip{display:flex;align-items:center;gap:7px;background:var(--surf2);border:1px solid var(--border);border-radius:9px;padding:4px 10px 4px 5px;font-size:12px;font-weight:600;cursor:pointer}
+.uava{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--blue),#60a5fa);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0}
+.uava.rop{background:linear-gradient(135deg,var(--purple),#8b5cf6)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:none;border-radius:var(--r3);padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s;white-space:nowrap}
+.bp{background:var(--blue);color:#fff}.bp:hover{background:#1d4ed8}.bp:disabled{opacity:.5;cursor:default}
+.bs{background:var(--green);color:#fff}.bs:hover{background:#15803d}
+.bd{background:var(--red);color:#fff}.bd:hover{background:#b91c1c}
+.bg{background:var(--surf);border:1.5px solid var(--border2);color:var(--text2)}.bg:hover{border-color:var(--blue);color:var(--blue)}
+.bw{background:var(--amber);color:#fff}
+.btn-sm{padding:5px 10px;font-size:11px;border-radius:5px}
+.btn-xs{padding:3px 8px;font-size:10px;border-radius:4px}
+.app{display:flex;height:calc(100vh - 52px);overflow:hidden}
+/* SIDEBAR */
+.sidebar{width:210px;flex-shrink:0;background:var(--surf);border-right:1px solid var(--border);overflow-y:auto;padding:10px 8px;display:flex;flex-direction:column;gap:2px}
+.sb-nav{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;margin-bottom:4px}
+.sb-nav-btn{background:none;border:1px solid var(--border2);border-radius:6px;cursor:pointer;padding:4px 8px;font-size:14px;color:var(--text2);line-height:1}
+.sb-nav-btn:hover{background:var(--surf2);border-color:var(--blue);color:var(--blue)}
+.sb-nav-title{font-size:12px;font-weight:700;color:var(--text2);text-align:center;flex:1}
+.sb-lbl{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--gray2);padding:6px 10px 4px}
+.di{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;transition:.1s;border:1px solid transparent}
+.di:hover{background:var(--surf2)}
+.di.active{background:var(--blue-light);border-color:var(--blue-mid);color:var(--blue)}
+.di.today{font-weight:600}
+.ddot{width:6px;height:6px;border-radius:50%;background:var(--border2);flex-shrink:0}
+.di.active .ddot{background:var(--blue)}.di.today .ddot{background:var(--green)}
+.dlbl{font-size:12px;font-weight:500;flex:1}
+.ddt{font-size:10px;color:var(--text3);font-family:'JetBrains Mono',monospace}
+.today-tag{font-size:9px;font-weight:700;background:var(--green-light);color:var(--green);border-radius:4px;padding:1px 5px;border:1px solid #bbf7d0}
+.main-c{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.page{display:none;flex-direction:column;flex:1;animation:fi .15s ease}
+.page.active{display:flex}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.ph{padding:12px 16px;border-bottom:1px solid var(--border);background:var(--surf);display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex-shrink:0}
+.pt{font-size:15px;font-weight:700}
+.pb{flex:1;overflow-y:auto;padding:16px}
+.fb{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fl{font-size:11px;font-weight:600;color:var(--text3);white-space:nowrap}
+.fsel{border:1.5px solid var(--border2);border-radius:var(--r3);padding:5px 9px;font-size:13px;font-family:inherit;font-weight:500;background:var(--surf);color:var(--text);cursor:pointer;outline:none;transition:.15s}
+.fsel:focus{border-color:var(--blue)}
+.ptabs{display:flex;background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:3px;gap:2px}
+.ptb{padding:4px 12px;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--text3);font-family:inherit;transition:.1s}
+.ptb.active{background:var(--surf);color:var(--blue);box-shadow:var(--shadow);border:1px solid var(--border)}
+.mla{margin-left:auto}
+/* GRID */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.ga{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow)}
+.ch{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ct{font-size:13px;font-weight:700}
+.cb{padding:14px}
+/* KPI */
+.kpi{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:7px;transition:.15s;position:relative}
+.kpi:hover{box-shadow:var(--shadow2);transform:translateY(-1px)}
+.kpi-drag{position:absolute;top:6px;right:6px;cursor:grab;color:var(--gray2);font-size:13px;opacity:0;background:var(--surf2);border-radius:4px;padding:1px 4px;border:1px solid var(--border)}
+.kpi:hover .kpi-drag{opacity:1}
+.dash-block-drag{position:absolute;top:6px;right:6px;cursor:grab;color:var(--gray2);font-size:13px;opacity:0;background:var(--surf2);border-radius:4px;padding:1px 4px;border:1px solid var(--border);z-index:5}
+.dash-block:hover .dash-block-drag{opacity:1}
+.kpi-hdr{display:flex;align-items:center;justify-content:space-between}
+.kpi-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.ico-b{background:var(--blue-light)}.ico-g{background:var(--green-light)}.ico-a{background:var(--amber-light)}.ico-p{background:var(--purple-light)}
+.kpi-lbl{font-size:12px;font-weight:500;color:var(--text3)}
+.kpi-val{font-size:24px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.kpi-sub{font-size:11px;color:var(--text3)}
+.kpi-prog{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:4px}
+.kpi-fill{height:100%;border-radius:2px;transition:.4s}
+/* TABLES */
+.tw{overflow-x:auto;border-radius:var(--r);border:1px solid var(--border);box-shadow:var(--shadow)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{padding:9px 12px;background:var(--surf2);border-bottom:1px solid var(--border);font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text3);text-align:left;white-space:nowrap}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tbody tr:last-child td{border-bottom:none}
+.tbl tbody tr:hover td{background:var(--surf2)}
+.tnum{font-family:'JetBrains Mono',monospace;font-weight:600}
+.tmn{display:flex;align-items:center;gap:7px;font-weight:500}
+.tme{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.tr{color:var(--red)}.tg{color:var(--green)}.ta{color:var(--amber)}.tb{color:var(--blue)}.tgr{color:var(--text3)}
+.fw7{font-weight:700}.fw6{font-weight:600}
+.pg{color:var(--green);font-weight:700}.pw{color:var(--amber);font-weight:700}.pb2{color:var(--red);font-weight:700}
+.row-alert td,.row-alert .tmn{color:var(--red)!important}
+.conv-inv{color:var(--red);font-weight:600}
+/* TREND */
+.trp{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);padding:14px;box-shadow:var(--shadow)}
+.trp h4{font-size:13px;font-weight:700;margin-bottom:10px}
+.tr-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)}
+.tr-row:last-child{border-bottom:none}
+.tr-lbl{font-size:12px;color:var(--text3)}
+.tr-val{font-size:13px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.tr-inp{width:68px;border:1.5px solid var(--border2);border-radius:var(--r3);padding:4px 7px;font-size:13px;font-weight:700;font-family:'JetBrains Mono',monospace;text-align:right;background:var(--surf2);color:var(--text);outline:none;transition:.15s}
+.tr-inp:focus{border-color:var(--blue);background:#fff}
+.tr-prog-wrap{margin-top:10px}
+.tr-prog-lbls{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:4px}
+.tr-prog{height:7px;background:var(--border);border-radius:4px;overflow:hidden}
+.tr-prog-fill{height:100%;border-radius:4px;transition:.5s}
+/* METRIC CARDS daily */
+.mc{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);transition:.15s}
+.mc:hover{box-shadow:var(--shadow2)}
+.mc-hd{display:flex;align-items:center;gap:7px;padding:9px 12px;background:var(--surf2);border-bottom:1px solid var(--border)}
+.mc-e{font-size:15px;flex-shrink:0}
+.mc-n{font-size:12px;font-weight:600;flex:1;line-height:1.3}
+.mc-t{font-size:10px;color:var(--text3);background:var(--border);border-radius:4px;padding:2px 5px}
+.mc-body{display:flex}
+.mc-col{flex:1;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.mc-col:first-child{border-right:1px solid var(--border)}
+.mc-col-lbl{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text3)}
+.mc-col.plan .mc-col-lbl{color:var(--blue)}.mc-col.fact .mc-col-lbl{color:var(--green)}
+.mc-inp{background:transparent;border:none;border-bottom:2px solid var(--border);font-size:17px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--text);padding:2px 0;width:100%;outline:none;transition:.15s}
+.mc-inp:focus{border-bottom-color:var(--blue)}
+.mc-col.fact .mc-inp:focus{border-bottom-color:var(--green)}
+.mc-inp[readonly]{color:var(--gray2);cursor:default}
+.mc-pct{font-size:11px;font-weight:700;margin-top:2px;height:15px}
+.mc-abs{opacity:.6;border-color:var(--amber);background:var(--amber-light)}
+/* WEEK TABLE */
+.wtw{overflow-x:auto;border-radius:var(--r);border:1px solid var(--border);box-shadow:var(--shadow)}
+.wtbl{width:100%;border-collapse:collapse;font-size:12px}
+.wtbl th{padding:7px 8px;background:var(--surf2);border-bottom:1px solid var(--border);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--text3);white-space:nowrap;text-align:center}
+.wtbl th:first-child{text-align:left;min-width:160px}
+.wtbl th:last-child,.wtbl th:nth-last-child(2),.wtbl th:nth-last-child(3){background:rgba(37,99,235,.04)}
+.wtbl td{padding:6px 8px;border-bottom:1px solid var(--border);text-align:center}
+.wtbl tbody tr:last-child td{border-bottom:none}
+.wtbl tbody tr:hover td{background:var(--surf2)}
+.wtbl td:first-child{text-align:left;font-weight:500}
+.wi{background:transparent;border:none;border-bottom:1.5px dashed var(--border2);font-size:11px;font-weight:600;font-family:'JetBrains Mono',monospace;color:var(--text);text-align:center;width:62px;outline:none;transition:.15s}
+.wi:focus{border-bottom-style:solid;border-bottom-color:var(--blue)}
+.wi.fi:focus{border-bottom-color:var(--green)}
+.wi[readonly]{color:var(--gray2)}
+.wcp{background:rgba(37,99,235,.03)}.wcf{background:rgba(22,163,74,.03)}.wcc{background:rgba(0,0,0,.015)}
+.wtp{color:var(--blue)!important}.wtf{color:var(--green)!important}
+.wtw-total{background:rgba(37,99,235,.06)!important}
+/* MONTH PLAN */
+.mcard{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);margin-bottom:12px}
+.mcard-hd{padding:10px 14px;background:var(--surf2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.mcard-t{font-size:13px;font-weight:700;flex:1}
+.mmet-row{display:flex;align-items:center;padding:9px 14px;border-bottom:1px solid var(--border);gap:10px}
+.mmet-row:last-child{border-bottom:none}
+.mmet-row .dh{cursor:grab;color:var(--gray3);font-size:14px}
+.mmet-n{flex:1;font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px}
+.mpi{width:130px;border:1.5px solid var(--border2);border-radius:var(--r3);padding:6px 9px;font-size:13px;font-weight:700;font-family:'JetBrains Mono',monospace;text-align:right;background:var(--surf2);color:var(--text);outline:none;transition:.15s}
+.mpi:focus{border-color:var(--blue);background:#fff}
+.mpi[readonly]{color:var(--gray2);cursor:default}
+/* SETTINGS */
+.ss{margin-bottom:20px}
+.ss-t{font-size:13px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.ss-t::after{content:'';flex:1;height:1px;background:var(--border)}
+.dh{cursor:grab;color:var(--gray2);font-size:15px;padding:0 3px}
+.dh:active{cursor:grabbing}
+.msr{display:flex;align-items:center;gap:8px;padding:9px;background:var(--surf2);border:1px solid var(--border);border-radius:var(--r3);margin-bottom:5px;transition:.15s}
+.msr:hover{border-color:var(--blue-mid)}
+.msr.sortable-ghost{opacity:.4}
+.ismp{border:1.5px solid var(--border2);border-radius:5px;padding:4px 7px;font-size:12px;font-family:inherit;background:#fff;color:var(--text);outline:none;transition:.15s}
+.ismp:focus{border-color:var(--blue)}
+/* DESCRIPTION */
+.desc-section{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);margin-bottom:16px}
+.desc-section-hd{padding:12px 16px;background:var(--surf2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.desc-section-title{font-size:13px;font-weight:700}
+.desc-met-row{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;gap:12px}
+.desc-met-row:last-child{border-bottom:none}
+.desc-met-hd{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;min-width:160px;flex-shrink:0}
+.desc-met-body{flex:1;display:flex;flex-direction:column;gap:6px}
+.desc-textarea{width:100%;border:1.5px solid var(--border2);border-radius:var(--r3);padding:8px 10px;font-size:12px;font-family:inherit;background:var(--surf2);color:var(--text);resize:vertical;outline:none;min-height:52px;transition:.15s;line-height:1.5}
+.desc-textarea:focus{border-color:var(--blue);background:#fff}
+.desc-textarea[readonly]{cursor:default;border-color:transparent;background:transparent;padding:0;resize:none}
+.desc-rules-area{width:100%;border:1.5px solid var(--border2);border-radius:var(--r3);padding:10px 12px;font-size:13px;font-family:inherit;background:var(--surf2);color:var(--text);resize:vertical;outline:none;min-height:120px;line-height:1.6}
+.desc-rules-area:focus{border-color:var(--blue);background:#fff}
+/* DASH BLOCKS drag */
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.dash-block{position:relative}
+.dash-block-drag{position:absolute;top:6px;right:6px;cursor:grab;color:var(--gray3);font-size:13px;z-index:5;opacity:0;background:var(--surf);border-radius:4px;padding:2px 4px}
+.dash-block:hover .dash-block-drag{opacity:1}
+/* CHART METRIC SELECT */
+.chart-ctrl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chart-checks{display:flex;gap:6px;flex-wrap:wrap;max-width:360px}
+.chart-check{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:500;cursor:pointer}
+.chart-check input{cursor:pointer;accent-color:var(--blue)}
+/* TOAST */
+.toast-c{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:7px}
+.toast{background:var(--surf);border:1px solid var(--border);border-radius:10px;padding:11px 16px;box-shadow:var(--shadow2);display:flex;align-items:center;gap:9px;font-size:13px;font-weight:500;animation:su .2s ease;min-width:260px}
+.toast.success{border-left:3px solid var(--green)}.toast.error{border-left:3px solid var(--red)}
+.toast.warning{border-left:3px solid var(--amber)}.toast.info{border-left:3px solid var(--blue)}
+@keyframes su{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.cw{position:relative;height:200px}
+.abs-badge{background:var(--amber-light);color:var(--amber);border:1px solid #fde68a;font-size:11px;font-weight:600;padding:2px 7px;border-radius:4px}
+.fl2{display:flex}.aic{align-items:center}.g8{gap:8px}.g12{gap:12px}
+</style>
+</head>
+<body>
+<!-- LOGIN -->
+<div class="overlay" id="loginOverlay">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">📊</div>
+      <h1>Метрики РП</h1>
+      <p>Система управления продажами</p>
+    </div>
+    <div class="lf"><label>Выберите имя</label>
+      <select id="loginSel" onchange="onLS()"><option value="">— Выберите —</option></select>
+    </div>
+    <div class="rop-box" id="ropBox" style="display:none">
+      <div class="rop-box-lbl">🔐 Пароль РОП</div>
+      <input type="password" id="ropPwd" placeholder="Введите пароль..."
+        style="border:1.5px solid #ddd6fe;border-radius:8px;padding:10px 14px;font-size:14px;width:100%;outline:none;font-family:inherit;background:#fff">
+    </div>
+    <div class="login-err" id="loginErr">Неверный пароль.</div>
+    <button class="btn-login" onclick="doLogin()">Войти →</button>
+    <div style="text-align:center">
+      <button onclick="showUrlSetup()" style="background:none;border:none;font-size:12px;color:var(--text3);cursor:pointer;text-decoration:underline">⚙️ Настроить подключение к Google Sheets</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="mback" id="mConfirm"><div class="mbox" style="max-width:400px">
+  <h3 id="mConTitle">Подтверждение</h3>
+  <p id="mConMsg" style="font-size:13px;color:var(--text3);line-height:1.6"></p>
+  <div class="mrow"><button class="btn bg btn-sm" onclick="closeM('mConfirm')">Отмена</button><button class="btn bp btn-sm" id="mConOk">Подтвердить</button></div>
+</div></div>
+
+<div class="mback" id="mNull"><div class="mbox" style="max-width:400px">
+  <h3>⚠️ Незаполненные метрики</h3>
+  <p style="font-size:13px;color:var(--text3)">Следующие метрики не заполнены. Сохранить как <strong>0</strong>?</p>
+  <div id="mNullList" style="background:var(--surf2);border-radius:8px;padding:10px;font-size:13px"></div>
+  <div class="mrow"><button class="btn bg btn-sm" onclick="closeM('mNull')">Отмена</button><button class="btn bw btn-sm" onclick="saveWithZeros()">Сохранить как 0</button></div>
+</div></div>
+
+<div class="mback" id="mAddMet"><div class="mbox">
+  <h3>➕ Новая метрика</h3>
+  <div class="m2c">
+    <div class="mf"><label>Эмодзи</label><input class="mi" id="nme" placeholder="📊" maxlength="2"></div>
+    <div class="mf"><label>Название</label><input class="mi" id="nmn" placeholder="Звонки"></div>
+  </div>
+  <div class="m2c">
+    <div class="mf"><label>Тип</label><select class="mi" id="nmt"><option value="number">Число</option><option value="currency">Валюта (₽)</option><option value="time">Время (ЧЧ:ММ)</option></select></div>
+    <div class="mf"><label>Агрегация</label><select class="mi" id="nma"><option value="sum">Сумма</option><option value="avg">Среднее</option></select></div>
+  </div>
+  <div class="m2c">
+    <div class="mf"><label>Инверсная (больше=плохо)</label><select class="mi" id="nmi"><option value="false">Нет</option><option value="true">Да</option></select></div>
+    <div class="mf"><label>Обязательная</label><select class="mi" id="nmr"><option value="true">Да</option><option value="false">Нет</option></select></div>
+  </div>
+  <div class="mrow"><button class="btn bg btn-sm" onclick="closeM('mAddMet')">Отмена</button><button class="btn bp btn-sm" onclick="saveNewMetric()">Добавить</button></div>
+</div></div>
+
+<div class="mback" id="mAddConv"><div class="mbox">
+  <h3>➕ Новая конверсия</h3>
+  <div class="mf"><label>Название</label><input class="mi" id="ncn" placeholder="CV лид → заявка"></div>
+  <div class="mf"><label>Инверсная</label><select class="mi" id="nci"><option value="false">Нет</option><option value="true">Да</option></select></div>
+  <div class="m2c">
+    <div class="mf"><label>Числитель</label><select class="mi" id="ncNum"></select></div>
+    <div class="mf"><label>Знаменатель</label><select class="mi" id="ncDen"></select></div>
+  </div>
+  <div class="mrow"><button class="btn bg btn-sm" onclick="closeM('mAddConv')">Отмена</button><button class="btn bp btn-sm" onclick="saveNewConv()">Добавить</button></div>
+</div></div>
+
+<div class="mback" id="mWplan"><div class="mbox">
+  <h3>📅 Недельный план</h3>
+  <p style="font-size:13px;color:var(--text3)">Введите значения на неделю — CRM распределит по рабочим дням, пропуская выходные и отсутствия.</p>
+  <div id="wplanFields" style="display:flex;flex-direction:column;gap:7px;max-height:320px;overflow-y:auto"></div>
+  <div class="mf" id="wplanMgrWrap"><label>Менеджер</label><select class="mi" id="wplanMgr"></select></div>
+  <div class="mrow"><button class="btn bg btn-sm" onclick="closeM('mWplan')">Отмена</button><button class="btn bp btn-sm" onclick="applyWplan()">Раскидать по дням</button></div>
+</div></div>
+
+<div class="mback" id="mAbsent"><div class="mbox" style="max-width:400px">
+  <h3>🏖️ Отметить отсутствие</h3>
+  <div class="mf"><label>Менеджер</label><select class="mi" id="absMgr"></select></div>
+  <div class="mf"><label>Дата</label><input type="date" class="mi" id="absDate"></div>
+  <div class="mf"><label>Тип</label><select class="mi" id="absType"><option value="vacation">Отпуск</option><option value="sick">Больничный</option><option value="training">Обучение</option><option value="other">Другое</option></select></div>
+  <div class="mrow"><button class="btn bg btn-sm" onclick="closeM('mAbsent')">Отмена</button><button class="btn bw btn-sm" onclick="saveAbsent()">Отметить</button></div>
+</div></div>
+
+<!-- HEADER -->
+<header class="hdr" id="appHdr" style="display:none">
+  <div class="hdr-logo"><div class="hdr-logo-icon">📊</div><div>Метрики <span>РП</span></div></div>
+  <div class="hdr-div"></div>
+  <nav class="hdr-nav">
+    <button class="nb active" data-pg="dash" onclick="goPg('dash',this)">📈 Дашборд</button>
+    <button class="nb" data-pg="daily" onclick="goPg('daily',this)">📝 Ввод данных</button>
+    <button class="nb" data-pg="mplan" onclick="goPg('mplan',this)">📅 Месячный план</button>
+    <button class="nb" id="nbSett" data-pg="sett" onclick="goPg('sett',this)">⚙️ Настройки</button>
+    <button class="nb" data-pg="desc" onclick="goPg('desc',this)">📖 Описание</button>
+  </nav>
+  <div class="hdr-r">
+    <div class="sync-st"><div class="sync-dot" id="sDot"></div><span id="sLbl">—</span></div>
+    <button class="btn bg btn-sm" onclick="loadAll()" title="Обновить">↻</button>
+    <div class="uchip" onclick="logout()"><div class="uava" id="uAva">?</div><span id="uName">—</span></div>
+  </div>
+</header>
+
+<div class="app" id="appWrap" style="display:none">
+  <aside class="sidebar" id="sidebar" style="display:none">
+    <div style="padding:6px 8px 0">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+        <button class="sb-nav-btn" onclick="shiftWeek(-1)">←</button>
+        <div class="sb-nav-title" id="sbTitle" style="cursor:pointer" onclick="toggleCalPicker()" title="Выбрать дату">—</div>
+        <button class="sb-nav-btn" onclick="shiftWeek(1)">→</button>
+      </div>
+      <div id="calPicker" style="display:none;padding:4px 0 6px">
+        <input type="date" id="calPickerInp" class="ismp" style="width:100%;font-size:12px" onchange="goToDate(this.value)">
+      </div>
+    </div>
+    <div class="sb-lbl">Дни недели</div>
+    <div id="sbList"></div>
+  </aside>
+
+  <div class="main-c">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="pg-dash">
+      <div class="ph">
+        <div class="pt">📈 Дашборд</div>
+        <div class="fb">
+          <span class="fl">Менеджер:</span>
+          <select class="fsel" id="dashMgr" onchange="renderDash()"><option value="all">Весь отдел</option></select>
+          <span class="fl">Период:</span>
+          <div class="ptabs">
+            <button class="ptb dptb" onclick="setDP('day',this)">День</button>
+            <button class="ptb dptb active" onclick="setDP('week',this)">Неделя</button>
+            <button class="ptb dptb" onclick="setDP('month',this)">Месяц</button>
+          </div>
+          <input type="date" class="fsel" id="dashDayPick" style="display:none" onchange="renderDash()">
+          <input type="month" class="fsel" id="dashMonthPick" style="display:none" onchange="renderDash()">
+          <div id="dashWeekPick" style="display:none;align-items:center;gap:6px">
+            <button class="btn bg btn-sm" onclick="shiftDashWeek(-1)">←</button>
+            <span id="dashWeekLabel" style="font-size:12px;font-weight:600;color:var(--text2);white-space:nowrap">—</span>
+            <button class="btn bg btn-sm" onclick="shiftDashWeek(1)">→</button>
+          </div>
+        </div>
+        <div class="mla fl2 aic g8">
+          <span id="dashUpd" style="font-size:11px;color:var(--text3)"></span>
+          <button class="btn bg btn-sm" onclick="loadAll()">↻ Обновить</button>
+
+        </div>
+      </div>
+      <div class="pb" id="dashBody">
+        <!-- KPI row — sortable -->
+        <div id="kpiRow" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px"></div>
+        <!-- Dash blocks — sortable -->
+        <div id="dashBlocks">
+          <div class="dash-row" style="display:grid;grid-template-columns:1fr 1fr 260px;gap:14px;margin-bottom:14px">
+            <div class="card dash-block" id="db-pf">
+              <div class="dash-block-drag" title="Перетащить">⠿</div>
+              <div class="ch">
+                <div class="ct">📊 План vs Факт</div>
+                <div class="chart-checks" id="pfChecks"></div>
+              </div>
+              <div class="cb"><div class="cw"><canvas id="chPF"></canvas></div></div>
+            </div>
+            <div class="card dash-block" id="db-dyn">
+              <div class="dash-block-drag" title="Перетащить">⠿</div>
+              <div class="ch">
+                <div class="ct">📉 Динамика</div>
+                <div class="chart-ctrl">
+                  <select class="fsel" id="dynMetSel" onchange="rdDynChart()" style="font-size:11px;padding:3px 7px"></select>
+                  <div class="ptabs" style="transform:scale(.85);transform-origin:right">
+                    <button class="ptb active" onclick="setDyn('week',this)">Нед.</button>
+                    <button class="ptb" onclick="setDyn('month',this)">Мес.</button>
+                  </div>
+                </div>
+              </div>
+              <div class="cb"><div class="cw"><canvas id="chDyn"></canvas></div></div>
+            </div>
+            <div class="trp dash-block" id="db-trend">
+              <div class="dash-block-drag" title="Перетащить">⠿</div>
+              <h4>📅 Тренд месяца</h4>
+              <div class="tr-row"><span class="tr-lbl">Рабочих дней в месяце</span><input class="tr-inp" id="trWD" type="number" min="1" max="31" value="22" onchange="calcTrend()"></div>
+              <div class="tr-row"><span class="tr-lbl">Прошло рабочих дней</span><input class="tr-inp" id="trPD" type="number" min="0" max="31" value="0" onchange="calcTrend()"></div>
+              <div style="font-size:11px;color:var(--text3);margin-top:8px;line-height:1.5">Данные используются для расчёта тренда в KPI карточках, таблице метрик и воронке.</div>
+            </div>
+          </div>
+          <div class="dash-row" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div class="card dash-block" id="db-met">
+              <div class="dash-block-drag" title="Перетащить">⠿</div>
+              <div class="ch"><div class="ct">📋 Метрики</div></div>
+              <div class="tw" style="border:none;box-shadow:none;border-radius:0">
+                <table class="tbl"><thead id="metHead"><tr><th>Метрика</th><th>М. план</th><th>Факт</th><th>%</th><th>Осталось</th><th>Динамика</th></tr></thead>
+                <tbody id="metTbody"></tbody></table>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div class="card dash-block" id="db-fun">
+                <div class="dash-block-drag" title="Перетащить">⠿</div>
+                <div class="ch">
+                  <div class="ct">🔽 Воронка</div>
+                  <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text3)">
+                    Порог: <input type="number" id="fnThr" value="50" min="0" max="100" style="width:44px" class="ismp" onchange="renderDash()"> %
+                  </div>
+                </div>
+                <div class="tw" style="border:none;box-shadow:none;border-radius:0">
+                  <table class="tbl"><thead id="funHead"><tr><th>Метрика</th><th>П</th><th>Ф</th><th>%</th></tr></thead>
+                  <tbody id="funTbody"></tbody></table>
+                </div>
+              </div>
+              <div class="card dash-block" id="db-conv">
+                <div class="dash-block-drag" title="Перетащить">⠿</div>
+                <div class="ch"><div class="ct">🔄 Конверсии</div></div>
+                <div class="tw" style="border:none;box-shadow:none;border-radius:0">
+                  <table class="tbl"><thead><tr><th>Показатель</th><th>План</th><th>Факт</th><th>Откл.</th></tr></thead>
+                  <tbody id="convTbody"></tbody></table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAILY -->
+    <div class="page" id="pg-daily">
+      <div class="ph">
+        <div class="pt">📝 Ввод данных</div>
+        <select class="fsel" id="dlyMgr" onchange="onMC()"></select>
+        <div class="ptabs">
+          <button class="ptb active" onclick="setDV('day',this)">День</button>
+          <button class="ptb" onclick="setDV('week',this)">Неделя</button>
+        </div>
+        <div class="mla fl2 aic g8">
+          <button class="btn bg btn-sm" id="btnAbs" onclick="openAbsModal()" style="display:none">🏖️ Отсутствие</button>
+          <button class="btn bg btn-sm" id="btnWP" onclick="openWplan()" style="display:none">📅 Недельный план</button>
+          <button class="btn bs btn-sm" onclick="saveFact()">💾 Сохранить</button>
+        </div>
+      </div>
+      <div class="pb">
+        <div id="dvDay">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div style="font-size:13px;font-weight:600;color:var(--text2)" id="dlyDtLbl">—</div>
+            <div id="absBanner" style="display:none"></div>
+          </div>
+          <div class="ga" id="dlyCards"></div>
+        </div>
+        <div id="dvWeek" style="display:none">
+          <div class="wtw"><table class="wtbl">
+            <thead id="wkHead"></thead><tbody id="wkBody"></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MONTH PLAN -->
+    <div class="page" id="pg-mplan">
+      <div class="ph">
+        <div class="pt">📅 Месячный план</div>
+        <select class="fsel" id="mplanSel" onchange="rdMplan()"></select>
+        <div class="mla fl2 aic g8">
+          <button class="btn bg btn-sm" id="btnDist" onclick="openDistConf()" style="display:none">📆 Раскидать по дням</button>
+          <button class="btn bp btn-sm" id="btnSaveMP" onclick="saveMplan()" style="display:none">💾 Сохранить план</button>
+        </div>
+      </div>
+      <div class="pb">
+      <div id="mplanGrid"></div>
+    </div>
+    </div>
+
+    <!-- SETTINGS (РОП only) -->
+    <div class="page" id="pg-sett">
+      <div class="ph"><div class="pt">⚙️ Настройки</div></div>
+      <div class="pb">
+        <div class="ss">
+          <div class="ss-t">🔗 Подключение Google Sheets</div>
+          <div class="card cb" style="display:flex;flex-direction:column;gap:10px">
+            <div>
+              <label style="font-size:12px;font-weight:600;color:var(--text3);display:block;margin-bottom:5px">URL Google Apps Script</label>
+              <div style="display:flex;gap:8px">
+                <input class="mi" id="scriptUrl" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1">
+                <button class="btn bp btn-sm" onclick="saveUrl()">Сохранить</button>
+                <button class="btn bg btn-sm" onclick="testConn()">Проверить</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ss" id="sMgrs">
+          <div class="ss-t">👥 Менеджеры</div>
+          <div class="card">
+            <div class="ch"><div class="ct">Список</div><button class="btn bp btn-sm" onclick="addMgr()">+ Добавить</button></div>
+            <div class="cb" id="mgrList"></div>
+            <div style="padding:0 14px 14px"><button class="btn bs btn-sm" onclick="saveMgrs()">💾 Сохранить</button></div>
+          </div>
+        </div>
+        <div class="ss" id="sMets">
+          <div class="ss-t">📊 Метрики</div>
+          <div class="card">
+            <div class="ch"><div class="ct">Настройка (drag для порядка)</div><button class="btn bp btn-sm" onclick="openM('mAddMet')">+ Добавить</button></div>
+            <div class="cb" id="metsList" style="display:flex;flex-direction:column;gap:5px"></div>
+            <div style="padding:0 14px 14px"><button class="btn bs btn-sm" onclick="saveMetConf()">💾 Сохранить</button></div>
+          </div>
+        </div>
+        <div class="ss" id="sConvs">
+          <div class="ss-t">🔄 Конверсии</div>
+          <div class="card">
+            <div class="ch"><div class="ct">Настройка</div><button class="btn bp btn-sm" onclick="openAddConv()">+ Добавить</button></div>
+            <div class="cb" id="convsList" style="display:flex;flex-direction:column;gap:5px"></div>
+            <div style="padding:0 14px 14px"><button class="btn bs btn-sm" onclick="saveConvConf()">💾 Сохранить</button></div>
+          </div>
+        </div>
+        <div class="ss" id="sFunnel">
+          <div class="ss-t">🔽 Воронка — настройка метрик</div>
+          <div class="card">
+            <div class="ch"><div class="ct">Выберите метрики для воронки (drag для порядка)</div></div>
+            <div class="cb">
+              <div id="funnelAvail" style="margin-bottom:10px">
+                <div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:6px">Доступные метрики — нажмите чтобы добавить:</div>
+                <div id="funnelAvailList" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+              </div>
+              <div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:6px">В воронке (перетащите для порядка):</div>
+              <div id="funnelSelList" style="display:flex;flex-direction:column;gap:5px;min-height:40px"></div>
+              <button class="btn bs btn-sm" style="margin-top:10px" onclick="saveFunnelCfg()">💾 Сохранить воронку</button>
+            </div>
+          </div>
+        </div>
+        <div class="ss" id="sKpi">
+          <div class="ss-t">🃏 KPI карточки</div>
+          <div class="card">
+            <div class="ch"><div class="ct">Выберите метрики для KPI блока</div></div>
+            <div class="cb">
+              <div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:6px">Доступные — нажмите чтобы добавить:</div>
+              <div id="kpiAvailList" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"></div>
+              <div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:6px">Показываются (перетащите для порядка):</div>
+              <div id="kpiSelList" style="display:flex;flex-direction:column;gap:5px;min-height:40px"></div>
+              <button class="btn bs btn-sm" style="margin-top:10px" onclick="saveKpiCfg()">💾 Сохранить</button>
+            </div>
+          </div>
+        </div>
+        <div class="ss" id="sEmail">
+          <div class="ss-t">📧 Email напоминания</div>
+          <div class="card cb" style="display:flex;flex-direction:column;gap:8px">
+            <p style="font-size:13px;color:var(--text3)">Отправит напоминание менеджерам, не заполнившим метрики сегодня.</p>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button class="btn bw btn-sm" onclick="sendRem()">📧 Отправить</button>
+              <span id="remSt" style="font-size:12px;color:var(--text3)"></span>
+            </div>
+          </div>
+        </div>
+        <div class="ss" id="sPwd">
+          <div class="ss-t">🔐 Пароль РОП</div>
+          <div class="card cb">
+            <div style="display:flex;gap:8px;align-items:flex-end">
+              <div style="flex:1"><label style="font-size:12px;font-weight:600;color:var(--text3);display:block;margin-bottom:5px">Новый пароль</label>
+                <input type="password" class="mi" id="newPwd" placeholder="Введите новый пароль"></div>
+              <button class="btn bp btn-sm" onclick="changePwd()">Сменить</button>
+            </div>
+          </div>
+        </div>
+        <div class="ss">
+          <div class="ss-t">📋 Код Google Apps Script</div>
+          <div class="card">
+            <div class="ch"><div class="ct">Скопируйте в Apps Script Editor</div><button class="btn bg btn-sm" onclick="copyCode()">📋 Копировать</button></div>
+            <div class="cb"><pre id="codeDisp" style="background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:10.5px;font-family:'JetBrains Mono',monospace;overflow-x:auto;max-height:380px;overflow-y:auto;white-space:pre;color:var(--text2);line-height:1.6"></pre></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DESCRIPTION -->
+    <div class="page" id="pg-desc">
+      <div class="ph">
+        <div class="pt">📖 Описание</div>
+        <div class="mla fl2 aic g8" id="descSaveWrap" style="display:none">
+          <button class="btn bs btn-sm" onclick="saveDesc()">💾 Сохранить</button>
+        </div>
+      </div>
+      <div class="pb">
+        <div class="desc-section">
+          <div class="desc-section-hd">
+            <div class="desc-section-title">📊 Справочник метрик</div>
+          </div>
+          <div id="descMetList"></div>
+        </div>
+        <div class="desc-section">
+          <div class="desc-section-hd">
+            <div class="desc-section-title">📋 Правила и регламенты</div>
+          </div>
+          <div style="padding:14px 16px">
+            <textarea id="descRules" class="desc-rules-area" placeholder="Введите правила и регламенты для менеджеров..." style="min-height:600px;font-size:13px;line-height:1.7"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<div class="toast-c" id="toasts"></div>
+<script>
+const S={
+  url:'',user:null,ropPwd:'rop2024',
+  dashWeekRef:null,
+  managers:[],metrics:[],factRows:[],factMetrics:[],
+  plans:[],convs:[],convPlans:[],
+  dashPer:'week',dynPer:'week',dView:'day',
+  selDay:null,weekRef:null,weekDates:[],dashMgr:'all',
+  page:'dash',pendingSave:null,
+  funnelMetrics:null,   // array of metric_ids for funnel
+  kpiMetrics:null,      // array of metric_ids for KPI
+  descData:{},          // metric descriptions
+  descRules:'',
+  dashBlockOrder:['db-pf','db-dyn','db-trend','db-met','db-fun','db-conv']
+};
+const CH={};
+const URL_KEY='crm_url_v4',SES_KEY='crm_ses_v4',TR_KEY='crm_tr_v4',CFG_KEY='crm_cfg_v4';
+const DAYS=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+const DAYSH=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+const MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+
+// ── utils ──
+const fmtD  =d=>String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0');
+const fmtISO=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmtCur=n=>n===null||n===undefined||n===''?'—':Number(n).toLocaleString('ru-RU')+' ₽';
+const fmtNum=(n,t)=>{if(n===null||n===undefined||n==='')return'—';if(t==='currency')return fmtCur(n);if(t==='time')return fmtTime(n);return Number(n).toLocaleString('ru-RU');};
+const fmtTime=m=>{if(m===null||m===undefined||m==='')return'—';const h=Math.floor(Number(m)/60),mm=Math.round(Number(m)%60);return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0');};
+const parseTime=s=>{
+  if(!s)return null;
+  const p=s.split(':').map(Number);
+  if(p.length===3)return p[0]*3600+p[1]*60+p[2]; // HH:MM:SS → seconds
+  if(p.length===2)return p[0]*60+p[1]; // HH:MM → minutes (legacy)
+  return null;
+};
+const fmtTimeSec=secs=>{
+  if(secs===null||secs===undefined||secs==='')return'—';
+  const h=Math.floor(secs/3600),m=Math.floor((secs%3600)/60),s=Math.round(secs%60);
+  return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+};
+const fmtPct=n=>n===null||n===undefined?'—':n.toFixed(1)+'%';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const genId=p=>p+'_'+uid();
+const isAbs=(date,mgr)=>{const ds=date instanceof Date?fmtISO(date):date;const r=S.factRows.find(x=>x.date===ds&&x.manager_id===mgr);return r&&r.status!=='active';};
+function pctCls(pct,isPos){
+  if(pct===null||pct===undefined)return'';
+  if(isPos!==false&&isPos!=='FALSE'){return pct>=100?'pg':pct>=70?'pw':'pb2';}
+  else{return pct<=100?'pg':pct<=130?'pw':'pb2';}
+}
+function dynArrow(cur,prev){
+  if(prev===null||prev===undefined||Number(prev)===0||prev==='')return'';
+  const d=cur-prev,p=Math.abs(d/prev*100).toFixed(1);
+  return d>0?`<span class="tg">▲${p}%</span>`:d<0?`<span class="tr">▼${p}%</span>`:`<span class="tgr">—</span>`;
+}
+function getWeekDates(ref){
+  const d=new Date(ref),day=d.getDay(),mon=new Date(d);
+  mon.setDate(d.getDate()-(day===0?6:day-1));
+  return Array.from({length:5},(_,i)=>{const dd=new Date(mon);dd.setDate(mon.getDate()+i);return dd;});
+}
+function getMonthDates(y,m){const r=[],d=new Date(y,m,1);while(d.getMonth()===m){r.push(new Date(d));d.setDate(d.getDate()+1);}return r;}
+function getPrevWeek(dates){return dates.map(d=>{const p=new Date(d);p.setDate(d.getDate()-7);return p;});}
+function getPrevMonth(y,m){let pm=m-1,py=y;if(pm<0){pm=11;py--;}return getMonthDates(py,pm);}
+function getWkNum(d){const u=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const dn=u.getUTCDay()||7;u.setUTCDate(u.getUTCDate()+4-dn);const ys=new Date(Date.UTC(u.getUTCFullYear(),0,1));return Math.ceil((((u-ys)/86400000)+1)/7);}
+
+// ── local cfg ──
+function saveCfg(){try{localStorage.setItem(CFG_KEY,JSON.stringify({funnelMetrics:S.funnelMetrics,kpiMetrics:S.kpiMetrics,descData:S.descData,descRules:S.descRules,dashBlockOrder:S.dashBlockOrder}));}catch(e){}}
+function loadCfg(){try{const c=JSON.parse(localStorage.getItem(CFG_KEY)||'{}');if(c.funnelMetrics)S.funnelMetrics=c.funnelMetrics;if(c.kpiMetrics)S.kpiMetrics=c.kpiMetrics;if(c.descData)S.descData=c.descData;if(c.descRules)S.descRules=c.descRules;if(c.dashBlockOrder)S.dashBlockOrder=c.dashBlockOrder;}catch(e){}}
+
+// ── toast ──
+function toast(msg,type='info',dur=3500){
+  const ic={success:'✅',error:'❌',warning:'⚠️',info:'ℹ️'};
+  const el=document.createElement('div');el.className=`toast ${type}`;
+  el.innerHTML=`<span>${ic[type]||'ℹ️'}</span><span>${msg}</span>`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .3s';setTimeout(()=>el.remove(),300);},dur);
+}
+function openM(id){document.getElementById(id).classList.add('open');}
+function closeM(id){document.getElementById(id).classList.remove('open');}
+function confirm2(title,msg,cb){
+  document.getElementById('mConTitle').textContent=title;
+  document.getElementById('mConMsg').textContent=msg;
+  document.getElementById('mConOk').onclick=()=>{closeM('mConfirm');cb();};
+  openM('mConfirm');
+}
+function setSS(st,msg){
+  const dot=document.getElementById('sDot'),lbl=document.getElementById('sLbl');if(!dot)return;
+  dot.className='sync-dot'+(st==='err'?' err':st==='load'?' load':'');
+  lbl.textContent=msg||(st==='ok'?'Синхронизировано':st);
+}
+
+// ── API ──
+async function apiGet(params={}){
+  if(!S.url)throw new Error('Script URL не настроен');
+  const r=await fetch(`${S.url}?${new URLSearchParams({...params,_t:Date.now()})}`,{method:'GET',redirect:'follow'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const data=JSON.parse(await r.text());if(!data.ok)throw new Error(data.error||'API error');return data;
+}
+async function apiPost(body){
+  if(!S.url)throw new Error('Script URL не настроен');
+  const r=await fetch(S.url,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const data=JSON.parse(await r.text());if(!data.ok)throw new Error(data.error||'API error');return data;
+}
+async function retry(fn,n=3,delay=2000){for(let i=0;i<n;i++){try{return await fn();}catch(e){if(i===n-1)throw e;await new Promise(r=>setTimeout(r,delay));}}}
+
+// ── DATA LOAD ──
+async function loadAll(){
+  setSS('load','Загрузка...');
+  try{
+    const d=await retry(()=>apiGet({action:'getAll'}));
+    S.managers=d.managers||[];S.metrics=d.metrics||[];
+    // normalize: ensure date strings are trimmed and consistent
+    // normalize all data from Sheets (booleans come as 'TRUE'/'FALSE' strings, dates may have spaces)
+    // normDate: Sheets returns dates as Date objects serialized to ISO UTC string
+    // e.g. "2026-05-17T21:00:00.000Z" which is actually 2026-05-18 in Moscow time
+    // We use the row_id prefix (YYYY-MM-DD) as the source of truth for date
+    const normDate=(v,rowId)=>{
+      const s=normStr(v);
+      // Already YYYY-MM format (month plans)
+      if(/^\d{4}-\d{2}$/.test(s))return s;
+      // Already YYYY-MM-DD format
+      if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;
+      // Use ID as ground truth — search date pattern anywhere in string
+      if(rowId){
+        // Try YYYY-MM-DD first
+        const m1=normStr(rowId).match(/(\d{4}-\d{2}-\d{2})/);if(m1)return m1[1];
+        // Try YYYY-MM (for month plans like "month_2026-05_mgr...")
+        const m2=normStr(rowId).match(/(\d{4}-\d{2})(?!-\d{2})/);if(m2)return m2[1];
+      }
+      // Fallback: parse ISO and use LOCAL date
+      if(s.includes('T')){const dt=new Date(s);
+        return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');}
+      return s.slice(0,10);
+    };
+    const normBool=v=>v===true||v==='TRUE'||v==='true'||v===1;
+    const normStr=v=>String(v||'').trim();
+    S.factRows=(d.factRows||[]).map(r=>({...r,
+      date:normDate(r.date,r.row_id),manager_id:normStr(r.manager_id),
+      status:normStr(r.status)||'active',row_id:normStr(r.row_id)}));
+    S.factMetrics=(d.factMetrics||[]).map(f=>({...f,
+      row_id:normStr(f.row_id),metric_id:normStr(f.metric_id),
+      value:f.value===''||f.value===null||f.value===undefined?null:f.value}));
+    S.plans=(d.plans||[]).map(p=>({...p,
+      date:normDate(p.date,p.plan_id),manager_id:normStr(p.manager_id),
+      metric_id:normStr(p.metric_id),period_type:normStr(p.period_type),
+      plan_id:normStr(p.plan_id),planned_value:Number(p.planned_value)}));
+    S.metrics=(d.metrics||S.metrics).map(m=>({...m,
+      metric_id:normStr(m.metric_id),active:normBool(m.active),
+      is_positive:normBool(m.is_positive),required:normBool(m.required),
+      aggregation:normStr(m.aggregation)||'sum',type:normStr(m.type)||'number'}));
+    S.managers=(d.managers||[]).map(m=>({...m,
+      manager_id:normStr(m.manager_id),name:normStr(m.name),active:normBool(m.active)}));
+    S.convs=(d.convs||[]).map(c=>({...c,
+      conversion_id:normStr(c.conversion_id),active:normBool(c.active),
+      is_inverse:normBool(c.is_inverse),
+      numerator_metric:normStr(c.numerator_metric),denominator_metric:normStr(c.denominator_metric)}));
+    S.convPlans=d.convPlans||[];
+    S.ropPwd=d.ropPassword||'rop2024';
+    const now=new Date();
+    setSS('ok',`Обновлено ${fmtD(now)} ${now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}`);
+    const u=document.getElementById('dashUpd');if(u)u.textContent='Обновлено: '+now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+    // init funnel/kpi if first time
+    if(!S.funnelMetrics)S.funnelMetrics=S.metrics.filter(m=>m.active!==false&&m.active!=='FALSE').map(m=>m.metric_id);
+    if(!S.kpiMetrics)S.kpiMetrics=S.metrics.filter(m=>m.active!==false&&m.active!=='FALSE').slice(0,4).map(m=>m.metric_id);
+    fillAllSels();renderCurPg();
+  }catch(e){setSS('err','Ошибка');toast('Ошибка загрузки: '+e.message,'error');}
+}
+
+// ── AUTH ──
+function fillLoginSel(){
+  const sel=document.getElementById('loginSel');
+  sel.innerHTML='<option value="">— Выберите —</option>';
+  S.managers.forEach(m=>sel.innerHTML+=`<option value="${m.manager_id}">${m.name}</option>`);
+  sel.innerHTML+='<option value="__rop__">🔐 РОП (руководитель)</option>';
+}
+function onLS(){
+  const v=document.getElementById('loginSel').value;
+  document.getElementById('ropBox').style.display=v==='__rop__'?'flex':'none';
+  document.getElementById('loginErr').style.display='none';
+}
+async function doLogin(){
+  const v=document.getElementById('loginSel').value;if(!v){toast('Выберите имя','warning');return;}
+  if(v==='__rop__'){
+    if(document.getElementById('ropPwd').value!==S.ropPwd){document.getElementById('loginErr').style.display='block';return;}
+    S.user={manager_id:'rop',name:'РОП',is_rop:true};
+  }else{
+    const m=S.managers.find(x=>x.manager_id===v);if(!m)return;
+    S.user={manager_id:m.manager_id,name:m.name,is_rop:false};
+  }
+  sessionStorage.setItem(SES_KEY,JSON.stringify(S.user));showApp();await loadAll();
+}
+function showApp(){
+  document.getElementById('loginOverlay').style.display='none';
+  document.getElementById('appHdr').style.display='flex';
+  document.getElementById('appWrap').style.display='flex';
+  const u=S.user;
+  document.getElementById('uAva').textContent=u.name.slice(0,2).toUpperCase();
+  document.getElementById('uAva').className='uava'+(u.is_rop?' rop':'');
+  document.getElementById('uName').textContent=u.name+(u.is_rop?' (РОП)':'');
+  // hide settings tab for managers
+  const nbSett=document.getElementById('nbSett');
+  if(nbSett)nbSett.style.display=u.is_rop?'':'none';
+  // ROP-only buttons
+  ['btnAbs','btnWP','btnDist','btnSaveMP'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=u.is_rop?'inline-flex':'none';});
+  if(u.is_rop)document.getElementById('descSaveWrap').style.display='flex';
+  startSync();
+}
+function logout(){confirm2('Выход','Выйти из системы?',()=>{sessionStorage.removeItem(SES_KEY);location.reload();});}
+let syncTimer=null;
+function startSync(){if(syncTimer)clearInterval(syncTimer);syncTimer=setInterval(()=>{if(S.url)loadAll();},60000);}
+
+// ── NAVIGATION ──
+function goPg(id,btn){
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  const pg=document.getElementById('pg-'+id);if(pg)pg.classList.add('active');
+  document.getElementById('sidebar').style.display=id==='daily'?'flex':'none';
+  S.page=id;renderCurPg();
+}
+let dashSortable=null;
+function initDashSortable(){
+  const kpiRow=document.getElementById('kpiRow');
+  const dashBlocks=document.getElementById('dashBlocks');
+  if(kpiRow&&!kpiRow._sortable){
+    kpiRow._sortable=new Sortable(kpiRow,{
+      animation:150,ghostClass:'sortable-ghost',
+      handle:'.kpi-drag',
+      onEnd:()=>{
+        S.kpiMetrics=[...kpiRow.querySelectorAll('.kpi')].map(el=>el.dataset.mid).filter(Boolean);
+        saveCfg();
+      }
+    });
+  }
+  if(dashBlocks&&!dashBlocks._sortable){
+    // Make the rows inside dashBlocks sortable
+    const rows=dashBlocks.querySelectorAll('[style*="grid"]');
+    rows.forEach(row=>{
+      if(!row._sortable){
+        row._sortable=new Sortable(row,{
+          animation:150,ghostClass:'sortable-ghost',
+          handle:'.dash-block-drag',
+          onEnd:()=>saveCfg()
+        });
+      }
+    });
+  }
+}
+function renderCurPg(){
+  if(S.page==='dash')renderDash();
+  else if(S.page==='daily')rdDaily();
+  else if(S.page==='mplan')rdMplan();
+  else if(S.page==='sett')rdSett();
+  else if(S.page==='desc')rdDesc();
+}
+
+// ── SELECTS ──
+function fillAllSels(){
+  const mgrs=S.managers;
+  const ds=document.getElementById('dashMgr');const dv=ds?.value||'all';
+  if(ds){ds.innerHTML='<option value="all">Весь отдел</option>';mgrs.forEach(m=>ds.innerHTML+=`<option value="${m.manager_id}">${m.name}</option>`);ds.value=dv;}
+  const dl=document.getElementById('dlyMgr');
+  if(dl){if(S.user?.is_rop){dl.innerHTML='';mgrs.forEach(m=>dl.innerHTML+=`<option value="${m.manager_id}">${m.name}</option>`);dl.disabled=false;}
+  else{dl.innerHTML=`<option value="${S.user?.manager_id}">${S.user?.name}</option>`;dl.disabled=true;}}
+  const ws=document.getElementById('wplanMgr');if(ws){ws.innerHTML='';mgrs.forEach(m=>ws.innerHTML+=`<option value="${m.manager_id}">${m.name}</option>`);}
+  const as=document.getElementById('absMgr');if(as){as.innerHTML='';mgrs.forEach(m=>as.innerHTML+=`<option value="${m.manager_id}">${m.name}</option>`);}
+  fillMplanSel();fillDynMetSel();
+}
+function fillMplanSel(){
+  const sel=document.getElementById('mplanSel');if(!sel)return;
+  sel.innerHTML='';
+  const now=new Date();
+  for(let y=now.getFullYear()-1;y<=2030;y++){
+    for(let m=0;m<12;m++){
+      const d=new Date(y,m,1);
+      const v=fmtISO(d).slice(0,7);
+      const cur=y===now.getFullYear()&&m===now.getMonth();
+      sel.innerHTML+=`<option value="${v}" ${cur?'selected':''}>${MONTHS[m]} ${y}</option>`;
+    }
+  }
+}
+function fillDynMetSel(){
+  const sel=document.getElementById('dynMetSel');if(!sel)return;
+  sel.innerHTML='';
+  getActiveMets().forEach(m=>sel.innerHTML+=`<option value="${m.metric_id}">${m.emoji||''} ${m.name}</option>`);
+}
+
+// ── DATA HELPERS ──
+const getRow=(date,mgr)=>{const ds=date instanceof Date?fmtISO(date):date;return S.factRows.find(r=>r.date===ds&&r.manager_id===mgr);};
+const getVal=(rowId,metId)=>{const f=S.factMetrics.find(f=>String(f.row_id)===String(rowId)&&f.metric_id===metId);return f?f.value:null;};
+const getPlan=(pType,date,mgr,metId)=>{const ds=date instanceof Date?fmtISO(date):date;const p=S.plans.find(p=>p.period_type===pType&&p.date===ds&&p.manager_id===mgr&&p.metric_id===metId);return p?p.planned_value:null;};
+const getMonPlan=(ym,mgr,metId)=>S.plans.find(p=>p.period_type==='month'&&p.date===ym&&p.manager_id===mgr&&p.metric_id===metId);
+const getConvPlan=(period,mgr,convId)=>S.convPlans.find(p=>p.period===period&&p.manager_id===mgr&&p.conversion_id===convId);
+function getActiveMets(){return S.metrics.filter(m=>m.active===true||m.active===1);}
+function getMgrs(){const f=S.dashMgr;const actives=S.managers.filter(m=>m.active!==false);return f==='all'?actives:actives.filter(m=>m.manager_id===f);}
+function aggFact(mgr,metId,dates){
+  const met=S.metrics.find(m=>m.metric_id===metId);const agg=met?.aggregation||'sum';
+  const vals=[];
+  dates.forEach(d=>{const ds=d instanceof Date?fmtISO(d):d;if(isAbs(ds,mgr))return;const row=getRow(ds,mgr);if(!row)return;const v=getVal(row.row_id,metId);if(v!==null&&v!=='')vals.push(Number(v));});
+  if(!vals.length)return null;
+  return agg==='avg'?vals.reduce((a,b)=>a+b,0)/vals.length:vals.reduce((a,b)=>a+b,0);
+}
+function aggPlan(mgr,metId,pType,dates){
+  const met=S.metrics.find(m=>m.metric_id===metId);const agg=met?.aggregation||'sum';
+  const vals=[];
+  dates.forEach(d=>{const ds=d instanceof Date?fmtISO(d):d;const v=getPlan(pType,ds,mgr,metId);if(v!==null&&v!=='')vals.push(Number(v));});
+  if(!vals.length)return null;
+  return agg==='avg'?vals.reduce((a,b)=>a+b,0)/vals.length:vals.reduce((a,b)=>a+b,0);
+}
+function aggAll(metId,dates){
+  const met=S.metrics.find(m=>m.metric_id===metId);const agg=met?.aggregation||'sum';
+  const vals=[];getMgrs().forEach(m=>{const v=aggFact(m.manager_id,metId,dates);if(v!==null)vals.push(v);});
+  if(!vals.length)return null;
+  return agg==='avg'?vals.reduce((a,b)=>a+b,0)/vals.length:vals.reduce((a,b)=>a+b,0);
+}
+function aggPlanAll(metId,pType,dates){
+  const met=S.metrics.find(m=>m.metric_id===metId);const agg=met?.aggregation||'sum';
+  const vals=[];getMgrs().forEach(m=>{const v=aggPlan(m.manager_id,metId,pType,dates);if(v!==null)vals.push(v);});
+  if(!vals.length)return null;
+  return agg==='avg'?vals.reduce((a,b)=>a+b,0)/vals.length:vals.reduce((a,b)=>a+b,0);
+}
+function getPeriodDates(per){
+  const now=new Date();
+  if(per==='week'){
+    const ref=S.dashWeekRef||now;
+    return getWeekDates(ref);
+  }
+  if(per==='month'){
+    const mp=document.getElementById('dashMonthPick')?.value;
+    if(mp){const[y,m]=mp.split('-').map(Number);return getMonthDates(y,m-1);}
+    return getMonthDates(now.getFullYear(),now.getMonth());
+  }
+  if(per==='day'){
+    const dp=document.getElementById('dashDayPick')?.value;
+    if(dp&&dp.length===10){const[y,m,d]=dp.split('-').map(Number);return[new Date(y,m-1,d)];}
+    return[now];
+  }
+  return getWeekDates(now);
+}
+function getPrevDates(per){
+  const now=new Date();
+  if(per==='week'){const ref=S.dashWeekRef||now;return getPrevWeek(getWeekDates(ref));}
+  if(per==='month')return getPrevMonth(now.getFullYear(),now.getMonth());
+  if(per==='day'){
+    // Find last filled day (not calendar yesterday, but last day with actual data)
+    const curDates=getPeriodDates('day');
+    const curDate=curDates[0];
+    if(!curDate)return[];
+    const curStr=curDate.getFullYear()+'-'+String(curDate.getMonth()+1).padStart(2,'0')+'-'+String(curDate.getDate()).padStart(2,'0');
+    // Look back up to 30 days for last filled day
+    const mgrs=getMgrs();
+    for(let i=1;i<=30;i++){
+      const prev=new Date(curDate);prev.setDate(curDate.getDate()-i);
+      const ds=prev.getFullYear()+'-'+String(prev.getMonth()+1).padStart(2,'0')+'-'+String(prev.getDate()).padStart(2,'0');
+      const hasFact=mgrs.some(mg=>{
+        const row=getRow(ds,mg.manager_id);
+        if(!row)return false;
+        return S.factMetrics.some(f=>f.row_id===row.row_id&&f.value!==null&&f.value!=='');
+      });
+      if(hasFact)return[prev];
+    }
+    return[];
+  }
+  return[];
+}
+function getPType(per){return per==='month'?'month':'day';}
+function upsertPlan(p){
+  const key=`${p.period_type}_${p.date}_${p.manager_id}_${p.metric_id}`;
+  const ex=S.plans.findIndex(x=>x.plan_id===key);const obj={...p,plan_id:key};
+  if(ex>=0)S.plans[ex]=obj;else S.plans.push(obj);
+}
+function upsertFM(fm){
+  const ex=S.factMetrics.findIndex(f=>f.row_id===fm.row_id&&f.metric_id===fm.metric_id);
+  if(ex>=0)S.factMetrics[ex]=fm;else S.factMetrics.push(fm);
+}
+// ── DASHBOARD ──
+// ── DAILY TREND CALCULATION ──
+function getTrendData(metId, mgrId){
+  const wd=parseInt(document.getElementById('trWD')?.value)||22;
+  const pd=parseInt(document.getElementById('trPD')?.value)||0;
+  const remaining=wd-pd;
+  const now=new Date();
+  const mpick=document.getElementById('dashMonthPick')?.value;
+  const tYear=mpick?parseInt(mpick.split('-')[0]):now.getFullYear();
+  const tMonth=mpick?parseInt(mpick.split('-')[1])-1:now.getMonth();
+  const ym=tYear+'-'+String(tMonth+1).padStart(2,'0');
+  const mDates=getMonthDates(tYear,tMonth);
+  const todayStr=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  const mgrs=mgrId&&mgrId!=='all'?S.managers.filter(m=>m.manager_id===mgrId):getMgrs();
+
+  // ONLY use month plan (period_type='month')
+  let monthPlan=0, factSoFar=0;
+  mgrs.forEach(mg=>{
+    const mp=S.plans.find(p=>p.period_type==='month'&&p.date===ym&&p.manager_id===mg.manager_id&&p.metric_id===metId);
+    if(mp)monthPlan+=Number(mp.planned_value);
+    // Sum all facts in current month up to today
+    mDates.forEach(d=>{
+      const ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      if(ds>todayStr)return;
+      if(isAbs(ds,mg.manager_id))return;
+      const row=getRow(ds,mg.manager_id);
+      if(!row)return;
+      const v=getVal(row.row_id,metId);
+      if(v!==null&&v!==''&&!isNaN(Number(v)))factSoFar+=Number(v);
+    });
+  });
+
+  if(!monthPlan)return {monthPlan:0,factSoFar,trendToday:null,trendDev:null,remaining_val:null,pctPlan:null,dayPlan:null,wd,pd,remaining};
+
+  // Тренд на сегодня = МесПлан / РабДней × ПрошлоДней
+  const trendToday=wd>0?Math.round(monthPlan/wd*pd):null;
+  // Откл. от тренда = Факт - Тренд (отрицательное = отстаём)
+  const trendDev=trendToday!==null?factSoFar-trendToday:null;
+  // Осталось = МесПлан - Факт
+  const remaining_val=monthPlan-factSoFar;
+  // % выполнения = Факт / МесПлан × 100
+  const pctPlan=monthPlan>0?factSoFar/monthPlan*100:null;
+  // Дневной план = Осталось / ОставшиесяДни
+  const dayPlan=remaining>0?Math.round(remaining_val/remaining):null;
+
+  return {monthPlan,factSoFar,trendToday,trendDev,remaining_val,pctPlan,dayPlan,wd,pd,remaining};
+}
+function calcDayTrendVal(metId,mgrId){const t=getTrendData(metId,mgrId);return t.dayPlan;}
+
+function shiftDashWeek(dir){
+  if(!S.dashWeekRef)S.dashWeekRef=new Date();
+  S.dashWeekRef.setDate(S.dashWeekRef.getDate()+dir*7);
+  updateDashWeekLabel();renderDash();
+}
+function updateDashWeekLabel(){
+  const ref=S.dashWeekRef||new Date();
+  const wd=getWeekDates(ref);
+  const lbl=document.getElementById('dashWeekLabel');
+  if(lbl&&wd.length)lbl.textContent=fmtD(wd[0])+'–'+fmtD(wd[4])+' '+wd[0].getFullYear();
+}
+function setDP(p,btn){
+  S.dashPer=p;
+  document.querySelectorAll('#pg-dash .dptb').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const dp=document.getElementById('dashDayPick');
+  const mp=document.getElementById('dashMonthPick');
+  const wp=document.getElementById('dashWeekPick');
+  if(dp)dp.style.display=p==='day'?'block':'none';
+  if(mp){mp.style.display=p==='month'?'block':'none';
+    if(p==='month'&&!mp.value){const now=new Date();mp.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');}}
+  if(wp){wp.style.display=p==='week'?'flex':'none';
+    if(p==='week'){if(!S.dashWeekRef)S.dashWeekRef=new Date();updateDashWeekLabel();}}
+  if(dp&&p==='day'&&!dp.value){const now=new Date();dp.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');}
+  renderDash();
+}
+function setDyn(p,btn){S.dynPer=p;document.querySelectorAll('#pg-dash .chart-ctrl .ptb').forEach(b=>b.classList.remove('active'));btn.classList.add('active');rdDynChart();}
+function renderDash(){
+  S.dashMgr=document.getElementById('dashMgr')?.value||'all';
+  setTimeout(initDashSortable,300);
+  // Show/hide trend panel and adjust grid based on period
+  const trendPanel=document.getElementById('db-trend');
+  const topRow=trendPanel?.closest('.dash-row');
+  if(trendPanel){
+    trendPanel.style.display=S.dashPer==='month'?'':'none';
+    if(topRow)topRow.style.gridTemplateColumns=S.dashPer==='month'?'1fr 1fr 260px':'1fr 1fr';
+  }
+  const per=S.dashPer,pType=getPType(per);
+  const dates=getPeriodDates(per),prev=getPrevDates(per);
+  rdKpi(dates,prev,pType);rdMetTable(dates,prev,pType);rdFunnel(dates,pType);rdConv(dates,pType);rdPFChart(dates,pType);rdDynChart();calcTrend();
+}
+
+// KPI
+function rdKpi(dates,prev,pType){
+  // KPI always uses MONTH data regardless of selected period
+  const now=new Date();
+  const mp2=document.getElementById('dashMonthPick')?.value;
+  const kpiYear=mp2?parseInt(mp2.split('-')[0]):now.getFullYear();
+  const kpiMonth=mp2?parseInt(mp2.split('-')[1])-1:now.getMonth();
+  const kpiDates=getMonthDates(kpiYear,kpiMonth);
+  const kpiPType='month';
+  const kpiIds=(S.kpiMetrics&&S.kpiMetrics.length)?S.kpiMetrics:S.metrics.filter(m=>m.active===true).slice(0,4).map(m=>m.metric_id);
+  const c=document.getElementById('kpiRow');
+  c.style.gridTemplateColumns=`repeat(${Math.min(kpiIds.length,6)},1fr)`;
+  c.innerHTML='';
+  kpiIds.forEach(mid=>{
+    const m=S.metrics.find(x=>x.metric_id===mid);if(!m)return;
+    // data-mid stored on card for sortable tracking
+    const fact=aggAll(m.metric_id,kpiDates),plan=aggPlanAll(m.metric_id,kpiPType,kpiDates),pFact=aggAll(m.metric_id,prev);
+    const pct=plan&&fact!==null?fact/plan*100:null;
+    const isPos=m.is_positive!==false&&m.is_positive!=='FALSE';
+    const prog=Math.min(100,pct||0);
+    const progCol=prog>=100?'var(--green)':prog>=70?'var(--amber)':'var(--red)';
+    const dyn=dynArrow(fact,pFact);
+    const tr=getTrendData(m.metric_id,S.dashMgr==='all'?null:S.dashMgr);
+    const trendDevCls=tr.trendDev===null?'':(isPos?(tr.trendDev>=0?'color:var(--green)':'color:var(--red)'):(tr.trendDev<=0?'color:var(--green)':'color:var(--red)'));
+    const trendDevFmt=tr.trendDev!==null?(tr.trendDev>=0?'+':'')+fmtNum(Math.round(tr.trendDev),m.type):'—';
+    c.innerHTML+=`<div class="kpi" data-mid="${mid}">
+      <div class="kpi-drag" title="Перетащить">⠿</div>
+      <div class="kpi-hdr"><div class="kpi-ico ico-b" style="font-size:20px">${m.emoji||'📊'}</div>${dyn?`<span>${dyn}</span>`:''}
+      </div>
+      <div class="kpi-lbl">${m.name}</div>
+      <div class="kpi-val">${fmtNum(fact,m.type)}</div>
+      <div style="height:1px;background:var(--border);margin:6px 0"></div>
+      <div style="display:flex;flex-direction:column;gap:3px">
+        <div style="display:flex;justify-content:space-between;font-size:11px">
+          <span style="color:var(--text3)">🎯 План</span>
+          <span style="font-weight:600;font-family:'JetBrains Mono',monospace">${fmtNum(tr.monthPlan,m.type)}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px">
+          <span style="color:var(--text3)">🏅 % выполнения</span>
+          <span style="font-weight:700" class="${pctCls(tr.pctPlan,isPos)}">${tr.pctPlan!==null?Math.round(tr.pctPlan)+'%':'—'}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px">
+          <span style="color:var(--text3)">📈 Тренд на сегодня</span>
+          <span style="font-weight:600;font-family:'JetBrains Mono',monospace">${tr.trendToday!==null?fmtNum(Math.round(tr.trendToday),m.type):'—'}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px">
+          <span style="color:var(--text3)">↕️ Откл. от тренда</span>
+          <span style="font-weight:700;${trendDevCls}">${trendDevFmt}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px">
+          <span style="color:var(--text3)">⏳ Осталось</span>
+          <span style="font-weight:600;font-family:'JetBrains Mono',monospace">${tr.remaining_val!==null?fmtNum(Math.round(tr.remaining_val),m.type):'—'}</span>
+        </div>
+      </div>
+      ${tr.pctPlan!==null?`<div class="kpi-prog" style="margin-top:6px"><div class="kpi-fill" style="width:${Math.min(100,tr.pctPlan)}%;background:${progCol}"></div></div>`:''}
+    </div>`;
+  });
+}
+
+// Metrics table
+function rdMetTable(dates,prev,pType){
+  const tbody=document.getElementById('metTbody');tbody.innerHTML='';
+  const mh=document.getElementById('metHead');if(mh)mh._set=false;
+  const isMonth=S.dashPer==='month';
+  const mp2=document.getElementById('dashMonthPick')?.value;
+  const now2=new Date();
+  const kym=mp2||now2.getFullYear()+'-'+String(now2.getMonth()+1).padStart(2,'0');
+  getActiveMets().forEach(m=>{
+    const fact=aggAll(m.metric_id,dates),pf=aggAll(m.metric_id,prev);
+    let plan=null;
+    if(isMonth){
+      // Use month plan directly from S.plans
+      const mgrs2=S.dashMgr==='all'?S.managers:S.managers.filter(x=>x.manager_id===S.dashMgr);
+      let total=0,found=false;
+      mgrs2.forEach(mg=>{
+        const p=S.plans.find(p=>p.period_type==='month'&&p.date===kym&&p.manager_id===mg.manager_id&&p.metric_id===m.metric_id);
+        if(p){total+=Number(p.planned_value);found=true;}
+      });
+      plan=found?total:null;
+    } else {
+      plan=aggPlanAll(m.metric_id,pType,dates);
+    }
+    const pct=plan&&plan>0&&fact!==null?fact/plan*100:null;
+    const isPos=m.is_positive!==false&&m.is_positive!=='FALSE';
+    const dev=fact!==null&&plan!==null?fact-plan:null;
+    const devFmt=dev!==null?(dev>=0?'+':'')+fmtNum(dev,m.type):'—';
+    const devCls=dev===null?'':(isPos?(dev>=0?'tg':'tr'):(dev<=0?'tg':'tr'));
+    // Update header once
+    const metHead=document.getElementById('metHead');
+    if(metHead&&!metHead._set){
+      metHead._set=true;
+      if(isMonth){
+        metHead.innerHTML='<tr><th>Метрика</th><th>М. план</th><th>Факт</th><th>%</th><th>Осталось</th><th>📈 Тренд</th><th>↕️ Откл. тренда</th><th>Динамика</th></tr>';
+      } else {
+        metHead.innerHTML='<tr><th>Метрика</th><th>М. план</th><th>Факт</th><th>%</th><th>Осталось</th><th>Динамика</th></tr>';
+      }
+    }
+    const nameCell=`<td><div class="tmn"><span class="tme">${m.emoji||'📊'}</span>${m.name}${!isPos?' <span class="tr" style="font-size:10px">↑плохо</span>':''}</div></td>`;
+    let metRow='';
+    if(isMonth){
+      const tr2=getTrendData(m.metric_id,S.dashMgr==='all'?null:S.dashMgr);
+      const trDevCls2=tr2.trendDev===null?'':(isPos?(tr2.trendDev>=0?'tg':'tr'):(tr2.trendDev<=0?'tg':'tr'));
+      const trDevFmt2=tr2.trendDev!==null?(tr2.trendDev>=0?'+':'')+fmtNum(Math.round(tr2.trendDev),m.type):'—';
+      metRow=`<tr>${nameCell}
+        <td class="tnum">${fmtNum(plan,m.type)}</td>
+        <td class="tnum fw7">${fmtNum(fact,m.type)}</td>
+        <td class="${pctCls(pct,isPos)}">${pct!==null?fmtPct(pct):'—'}</td>
+        <td class="${devCls} tnum">${devFmt}</td>
+        <td class="tnum">${tr2.trendToday!==null?fmtNum(tr2.trendToday,m.type):'—'}</td>
+        <td class="${trDevCls2} tnum fw6">${trDevFmt2}</td>
+        <td>${dynArrow(fact,pf)}</td>
+      </tr>`;
+    } else {
+      metRow=`<tr>${nameCell}
+        <td class="tnum">${fmtNum(plan,m.type)}</td>
+        <td class="tnum fw7">${fmtNum(fact,m.type)}</td>
+        <td class="${pctCls(pct,isPos)}">${pct!==null?fmtPct(pct):'—'}</td>
+        <td class="${devCls} tnum">${devFmt}</td>
+        <td>${dynArrow(fact,pf)}</td>
+      </tr>`;
+    }
+    tbody.innerHTML+=metRow;
+  });
+}
+
+// Funnel
+function rdFunnel(dates,pType){
+  const tbody=document.getElementById('funTbody');tbody.innerHTML='';
+  const thead=document.getElementById('funHead');
+  const thr=parseInt(document.getElementById('fnThr')?.value)||50;
+  const isMonth=S.dashPer==='month';
+
+  // Update header based on period
+  if(thead){
+    if(isMonth){
+      thead.innerHTML='<tr><th>Метрика</th><th>П</th><th>Ф</th><th>%</th><th>Осталось</th><th>📈 Тренд</th><th>↕️ Откл. тренда</th></tr>';
+    } else {
+      thead.innerHTML='<tr><th>Метрика</th><th>П</th><th>Ф</th><th>%</th></tr>';
+    }
+  }
+
+  const funnelIds=(S.funnelMetrics&&S.funnelMetrics.length)?S.funnelMetrics:getActiveMets().map(m=>m.metric_id);
+  const mp3=document.getElementById('dashMonthPick')?.value;
+  const now3=new Date();
+  const fym=mp3||now3.getFullYear()+'-'+String(now3.getMonth()+1).padStart(2,'0');
+  funnelIds.forEach(mid=>{
+    const m=S.metrics.find(x=>x.metric_id===mid);if(!m||m.active===false)return;
+    const fact=aggAll(m.metric_id,dates);
+    let plan=null;
+    if(isMonth){
+      const mgrsF=S.dashMgr==='all'?S.managers:S.managers.filter(x=>x.manager_id===S.dashMgr);
+      let tot=0,fnd=false;
+      mgrsF.forEach(mg=>{const p=S.plans.find(p=>p.period_type==='month'&&p.date===fym&&p.manager_id===mg.manager_id&&p.metric_id===m.metric_id);if(p){tot+=Number(p.planned_value);fnd=true;}});
+      plan=fnd?tot:null;
+    } else {
+      plan=aggPlanAll(m.metric_id,pType,dates);
+    }
+    const pct=plan&&plan>0&&fact!==null?fact/plan*100:null;
+    const isPos=m.is_positive!==false&&m.is_positive!=='FALSE';
+    const bad=pct!==null&&(isPos?pct<thr:pct>(200-thr));
+    let funRow='';
+    if(isMonth){
+      const trf=getTrendData(m.metric_id,S.dashMgr==='all'?null:S.dashMgr);
+      const dev=fact!==null&&plan!==null?fact-plan:null;
+      const devFmt=dev!==null?(dev>=0?'+':'')+fmtNum(dev,m.type):'—';
+      const devCls=dev===null?'':(isPos?(dev>=0?'tg':'tr'):(dev<=0?'tg':'tr'));
+      const trfDevCls=trf.trendDev===null?'':(isPos?(trf.trendDev>=0?'tg':'tr'):(trf.trendDev<=0?'tg':'tr'));
+      const trfDevFmt=trf.trendDev!==null?(trf.trendDev>=0?'+':'')+fmtNum(Math.round(trf.trendDev),m.type):'—';
+      funRow=`<tr ${bad?'class="row-alert"':''}>
+        <td><div class="tmn"><span class="tme">${m.emoji||'📊'}</span>${m.name}</div></td>
+        <td class="tnum">${fmtNum(plan,m.type)}</td>
+        <td class="tnum fw7">${fmtNum(fact,m.type)}</td>
+        <td class="${pctCls(pct,isPos)}">${pct!==null?fmtPct(pct):'—'}</td>
+        <td class="${devCls} tnum">${devFmt}</td>
+        <td class="tnum">${trf.trendToday!==null?fmtNum(trf.trendToday,m.type):'—'}</td>
+        <td class="${trfDevCls} tnum fw6">${trfDevFmt}</td>
+      </tr>`;
+    } else {
+      // Day/Week: only Plan, Fact, %
+      funRow=`<tr ${bad?'class="row-alert"':''}>
+        <td><div class="tmn"><span class="tme">${m.emoji||'📊'}</span>${m.name}</div></td>
+        <td class="tnum">${fmtNum(plan,m.type)}</td>
+        <td class="tnum fw7">${fmtNum(fact,m.type)}</td>
+        <td class="${pctCls(pct,isPos)}">${pct!==null?fmtPct(pct):'—'}</td>
+      </tr>`;
+    }
+    tbody.innerHTML+=funRow;
+  });
+}
+
+// Conversions
+function rdConv(dates,pType){
+  const tbody=document.getElementById('convTbody');tbody.innerHTML='';
+  const now=new Date(),monthKey=fmtISO(now).slice(0,7);
+  const mgrs=getMgrs();
+  S.convs.forEach(conv=>{
+    let fNum=0,fDen=0;
+    mgrs.forEach(mg=>{
+      const n=aggFact(mg.manager_id,conv.numerator_metric,dates);
+      const d=aggFact(mg.manager_id,conv.denominator_metric,dates);
+      if(n!==null)fNum+=n;if(d!==null)fDen+=d;
+    });
+    const factPct=fDen>0?fNum/fDen*100:null;
+    const cp=getConvPlan(monthKey,S.dashMgr==='all'?'all':S.dashMgr,conv.conversion_id);
+    const planPct=cp?Number(cp.planned_value):null;
+    const dev=planPct!==null&&factPct!==null?factPct-planPct:null;
+    const isInv=conv.is_inverse===true||conv.is_inverse==='TRUE';
+    const devOk=dev===null?null:(isInv?dev<=0:dev>=0);
+    const devFmt=dev!==null?(dev>=0?'+':'')+dev.toFixed(1)+' п.п.':'—';
+    tbody.innerHTML+=`<tr>
+      <td ${isInv?'class="conv-inv"':''}>${conv.name}</td>
+      <td class="tnum">${planPct!==null?planPct.toFixed(1)+'%':'—'}</td>
+      <td class="tnum fw7">${factPct!==null?factPct.toFixed(1)+'%':'—'}</td>
+      <td class="${dev===null?'':(devOk?'tg':'tr')} tnum">${devFmt}</td>
+    </tr>`;
+  });
+  // avg check
+  const rev=S.metrics.find(m=>(m.name||'').toLowerCase().includes('выручка'));
+  const pay=S.metrics.find(m=>(m.name||'').toLowerCase().includes('оплат'));
+  if(rev&&pay){
+    let tr2=0,tp=0;
+    mgrs.forEach(mg=>{const r=aggFact(mg.manager_id,rev.metric_id,dates);const p=aggFact(mg.manager_id,pay.metric_id,dates);if(r!==null)tr2+=r;if(p!==null)tp+=p;});
+    tbody.innerHTML+=`<tr><td><strong>Средний чек</strong></td><td>—</td><td class="tnum fw7">${tp>0?fmtCur(Math.round(tr2/tp)):'—'}</td><td>—</td></tr>`;
+  }
+}
+
+// Plan vs Fact chart
+function rdPFChart(dates,pType){
+  const ctx=document.getElementById('chPF');if(!ctx)return;
+  if(CH.pf)CH.pf.destroy();
+  // build checkboxes once
+  const checksEl=document.getElementById('pfChecks');
+  if(checksEl&&checksEl.children.length===0){
+    getActiveMets().forEach(m=>{
+      const lbl=document.createElement('label');lbl.className='chart-check';
+      lbl.innerHTML=`<input type="checkbox" checked data-mid="${m.metric_id}" onchange="rdPFChart(getPeriodDates(S.dashPer),getPType(S.dashPer))"> ${m.emoji||''} ${m.name}`;
+      checksEl.appendChild(lbl);
+    });
+  }
+  const checked=[...document.querySelectorAll('#pfChecks input:checked')].map(i=>i.dataset.mid);
+  const mets=getActiveMets().filter(m=>checked.includes(m.metric_id));
+  const labels=mets.map(m=>(m.emoji||'')+' '+m.name);
+
+  // For month period: use month plan from S.plans (period_type='month')
+  // For day/week: use day plans aggregated
+  const getPlanVal=(m)=>{
+    if(S.dashPer==='month'){
+      const mp2=document.getElementById('dashMonthPick')?.value;
+      const now=new Date();
+      const ym=mp2||now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+      const mgrs=S.dashMgr==='all'?S.managers:S.managers.filter(x=>x.manager_id===S.dashMgr);
+      let total=0;
+      mgrs.forEach(mg=>{
+        const p=S.plans.find(p=>p.period_type==='month'&&p.date===ym&&p.manager_id===mg.manager_id&&p.metric_id===m.metric_id);
+        if(p)total+=Number(p.planned_value);
+      });
+      return total||0;
+    }
+    return aggPlanAll(m.metric_id,pType,dates)??0;
+  };
+
+  CH.pf=new Chart(ctx,{
+    type:'bar',
+    data:{labels,datasets:[
+      {label:'План',data:mets.map(m=>getPlanVal(m)),backgroundColor:'rgba(37,99,235,.15)',borderColor:'#2563eb',borderWidth:1.5,borderRadius:4},
+      {label:'Факт',data:mets.map(m=>aggAll(m.metric_id,dates)??0),backgroundColor:'rgba(22,163,74,.15)',borderColor:'#16a34a',borderWidth:1.5,borderRadius:4}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{font:{size:10}}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+Number(c.raw).toLocaleString('ru-RU')}}},
+      scales:{x:{ticks:{font:{size:9},maxRotation:30}},y:{ticks:{font:{size:9},callback:v=>Number(v).toLocaleString('ru-RU')}}}}
+  });
+}
+
+// Dynamic chart
+function rdDynChart(){
+  const ctx=document.getElementById('chDyn');if(!ctx)return;
+  if(CH.dyn)CH.dyn.destroy();
+  const selMid=document.getElementById('dynMetSel')?.value;
+  const met=S.metrics.find(m=>m.metric_id===selMid)||S.metrics.find(m=>(m.name||'').toLowerCase().includes('выручка'))||S.metrics[0];
+  if(!met)return;
+  let labels=[],fData=[],pData=[];
+  if(S.dynPer==='week'){
+    labels=S.weekDates.map(d=>DAYSH[d.getDay()]+' '+fmtD(d));
+    fData=S.weekDates.map(d=>aggAll(met.metric_id,[d])??0);
+    pData=S.weekDates.map(d=>aggPlanAll(met.metric_id,'day',[d])??0);
+  }else{
+    const now=new Date(),mDates=getMonthDates(now.getFullYear(),now.getMonth()),weeks={};
+    mDates.forEach(d=>{const w=getWkNum(d);if(!weeks[w])weeks[w]=[];weeks[w].push(d);});
+    Object.entries(weeks).forEach(([w,wd])=>{labels.push('Нед.'+w);fData.push(aggAll(met.metric_id,wd)??0);pData.push(aggPlanAll(met.metric_id,'day',wd)??0);});
+  }
+  CH.dyn=new Chart(ctx,{
+    type:'line',
+    data:{labels,datasets:[
+      {label:met.name,data:fData,borderColor:'#2563eb',backgroundColor:'rgba(37,99,235,.08)',fill:true,tension:.4,pointRadius:4},
+      {label:'План',data:pData,borderColor:'#d97706',borderDash:[4,4],backgroundColor:'transparent',tension:.4,pointRadius:3}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{font:{size:10}}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+Number(c.raw).toLocaleString('ru-RU')+(met.type==='currency'?' ₽':'')}}},
+      scales:{x:{ticks:{font:{size:9}}},y:{ticks:{font:{size:9},callback:v=>Number(v).toLocaleString('ru-RU')}}}}
+  });
+}
+
+// Trend
+function calcTrend(){
+  if(S.page==='dash'){const per2=S.dashPer,pt2=getPType(per2),dt2=getPeriodDates(per2),pr2=getPrevDates(per2);rdKpi(dt2,pr2,pt2);rdMetTable(dt2,pr2,pt2);rdFunnel(dt2,pt2);setTimeout(initDashSortable,100);}
+  const wd=parseInt(document.getElementById('trWD')?.value)||22;
+  const pd=parseInt(document.getElementById('trPD')?.value)||0;
+  const expPct=wd>0?pd/wd*100:0;
+  const rev=S.metrics.find(m=>(m.name||'').toLowerCase().includes('выручка'));
+  let actPct=null,fRev=null;
+  if(rev){
+    const now=new Date(),mDates=getMonthDates(now.getFullYear(),now.getMonth()),ym=fmtISO(now).slice(0,7);
+    let tF=0,tP=0;
+    getMgrs().forEach(mg=>{const f=aggFact(mg.manager_id,rev.metric_id,mDates);const p=getMonPlan(ym,mg.manager_id,rev.metric_id);if(f!==null)tF+=f;if(p)tP+=Number(p.planned_value);});
+    if(tP>0)actPct=tF/tP*100;if(pd>0&&tF>0)fRev=tF/pd*wd;
+  }
+  try{localStorage.setItem(TR_KEY,JSON.stringify({wd,pd}));}catch(e){}
+}
+
+// ── SIDEBAR / WEEK NAV ──
+function shiftWeek(dir){
+  S.weekRef=S.weekRef||new Date();
+  S.weekRef.setDate(S.weekRef.getDate()+dir*7);
+  S.weekDates=getWeekDates(S.weekRef);
+  S.selDay=S.weekDates[0];
+  rdSidebar();rdDaily();
+}
+function rdSidebar(){
+  const c=document.getElementById('sbList');c.innerHTML='';
+  const today=fmtISO(new Date());
+  const mgr=document.getElementById('dlyMgr')?.value;
+  // title
+  if(S.weekDates.length){
+    const t=document.getElementById('sbTitle');
+    if(t)t.textContent=fmtD(S.weekDates[0])+'–'+fmtD(S.weekDates[4])+' '+S.weekDates[0].getFullYear();
+  }
+  S.weekDates.forEach(d=>{
+    const iso=fmtISO(d);
+    const isSel=iso===(S.selDay?fmtISO(S.selDay):today);
+    const isToday=iso===today;
+    const abs=mgr&&isAbs(iso,mgr);
+    const el=document.createElement('div');
+    el.className='di'+(isSel?' active':'')+(isToday?' today':'');
+    el.innerHTML=`<div class="ddot"></div><div style="flex:1"><div class="dlbl">${DAYS[d.getDay()]}</div><div class="ddt">${fmtD(d)}</div></div>${isToday?'<div class="today-tag">Сегодня</div>':''}${abs?'<div class="abs-badge">🏖</div>':''}`;
+    el.onclick=()=>{S.selDay=d;rdSidebar();rdDay();};
+    c.appendChild(el);
+  });
+}
+
+// ── DAILY ──
+function setDV(v,btn){
+  S.dView=v;document.querySelectorAll('#pg-daily .ptb').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+  document.getElementById('dvDay').style.display=v==='day'?'block':'none';
+  document.getElementById('dvWeek').style.display=v==='week'?'block':'none';
+  rdDaily();
+}
+function onMC(){rdDaily();}
+function rdDaily(){rdSidebar();if(S.dView==='day')rdDay();else rdWeek();}
+function rdDay(){
+  const mgr=document.getElementById('dlyMgr')?.value;if(!mgr)return;
+  const selDate=S.selDay||new Date();const ds=fmtISO(selDate);
+  const abs=isAbs(ds,mgr);const isOwn=S.user?.manager_id===mgr||S.user?.is_rop;
+  document.getElementById('dlyDtLbl').textContent=DAYS[selDate.getDay()]+', '+fmtD(selDate)+' '+selDate.getFullYear();
+  const banner=document.getElementById('absBanner');
+  if(abs){banner.style.display='block';banner.innerHTML='<span class="abs-badge">🏖️ Менеджер отсутствует</span>';}else{banner.style.display='none';}
+  const grid=document.getElementById('dlyCards');grid.innerHTML='';
+  const row=getRow(ds,mgr);
+  getActiveMets().forEach(met=>{
+    const planV=getPlan('day',ds,mgr,met.metric_id);
+    const factV=row?getVal(row.row_id,met.metric_id):null;
+    const isTimeMet=met.type==='time';
+    const pct=planV&&factV!==null?Number(factV)/Number(planV)*100:null;
+    const isPos=met.is_positive!==false&&met.is_positive!=='FALSE';
+    const isTime=met.type==='time';
+    // managers can edit plan too (правка #1)
+    const planRo=abs;
+    const factRo=!isOwn||abs;
+    const card=document.createElement('div');card.className='mc'+(abs?' mc-abs':'');
+    card.innerHTML=`<div class="mc-hd"><div class="mc-e">${met.emoji||'📊'}</div>
+      <div class="mc-n">${met.name}${!isPos?' <span class="tr" style="font-size:10px">↑плохо</span>':''}</div>
+      <div class="mc-t">${met.type==='currency'?'₽':met.type==='time'?'⏱':'#'}</div></div>
+      <div class="mc-body">
+        <div class="mc-col plan">
+          <div class="mc-col-lbl">ПЛАН</div>
+          <input class="mc-inp" data-metric="${met.metric_id}" data-type="plan" data-date="${ds}" data-mgr="${mgr}"
+            type="${isTime?'text':'number'}" placeholder="${isTime?'00:00:00':'0'}"
+            value="${planV!==null?(isTime?fmtTimeSec(planV):planV):''}" ${planRo?'readonly':''}
+            onchange="onPlanCh(this)">
+          ${pct!==null?`<div class="mc-pct ${pctCls(pct,isPos)}">${fmtPct(pct)}</div>`:'<div class="mc-pct"></div>'}
+        </div>
+        <div class="mc-col fact">
+          <div class="mc-col-lbl">ФАКТ</div>
+          <input class="mc-inp" data-metric="${met.metric_id}" data-type="fact" data-date="${ds}" data-mgr="${mgr}" data-rowid="${row?.row_id||''}"
+            type="${isTime?'text':'number'}" placeholder="${isTime?'00:00:00':'0'}"
+            value="${factV!==null?(isTime?fmtTimeSec(factV):factV):''}" ${factRo?'readonly':''}
+            oninput="onFI(this)">
+          <div class="mc-pct"></div>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+function onFI(el){
+  const card=el.closest('.mc');if(!card)return;
+  const pl=card.querySelector('[data-type="plan"]'),fc=card.querySelector('.mc-col.fact .mc-pct');
+  if(pl&&fc){const p=Number(pl.value),f=Number(el.value);if(p>0&&!isNaN(f)){const pct=f/p*100;const met=S.metrics.find(m=>m.metric_id===el.dataset.metric);fc.textContent=fmtPct(pct);fc.className='mc-pct '+pctCls(pct,met?.is_positive!==false);}}
+}
+async function onPlanCh(el){
+  const met=S.metrics.find(m=>m.metric_id===el.dataset.metric);
+  const val=met?.type==='time'?parseTime(el.value):Number(el.value);
+  if(isNaN(val)&&met?.type!=='time')return;
+  try{await retry(()=>apiPost({action:'savePlans',plans:[{period_type:'day',date:el.dataset.date,manager_id:el.dataset.mgr,metric_id:el.dataset.metric,planned_value:val}]}));upsertPlan({period_type:'day',date:el.dataset.date,manager_id:el.dataset.mgr,metric_id:el.dataset.metric,planned_value:val});}
+  catch(e){toast('Ошибка сохранения плана: '+e.message,'error');}
+}
+
+function rdWeek(){
+  const mgr=document.getElementById('dlyMgr')?.value;if(!mgr)return;
+  const isOwn=S.user?.manager_id===mgr||S.user?.is_rop;
+  const mets=getActiveMets();
+  const head=document.getElementById('wkHead'),body=document.getElementById('wkBody');
+  let hhtml='<tr><th>Метрика</th>';
+  S.weekDates.forEach(d=>{
+    const iso=fmtISO(d),abs=isAbs(iso,mgr);
+    hhtml+=`<th class="wtp">П ${DAYSH[d.getDay()]} ${fmtD(d)}${abs?' 🏖':''}</th><th class="wtf">Ф</th><th>%</th>`;
+  });
+  hhtml+='<th class="wtw-total" style="color:var(--blue);min-width:110px">Нед. план</th><th>П итого</th><th class="wtf">Ф итого</th><th>%</th></tr>';
+  // Weekly plan INPUT ROW
+  // Weekly plan row with inputs per metric - built in tbody instead
+  // This row is added as first data row in tbody
+  // Build week plan header row - inputs per metric will be in bhtml
+  // This is just the header label row
+  let weekPlanHeaderRow=`<tr style="background:rgba(37,99,235,.08);">
+    <td style="font-size:11px;font-weight:700;color:var(--blue);padding:8px">
+      📅 План на неделю
+      <div style="font-size:10px;font-weight:400;color:var(--text3)">введите итого → нажмите Раскидать</div>
+    </td>
+    ${S.weekDates.map(d=>`<td class="wcp" colspan="3" style="text-align:center;color:var(--text3);font-size:10px">—</td>`).join('')}
+    <td class="wtw-total" style="text-align:center;background:rgba(37,99,235,.08)">
+      <button class="btn bp btn-xs" onclick="distributeWeekPlan('${mgr}')" style="font-size:10px">📆 Раскидать</button>
+    </td>
+    <td colspan="3" style="background:rgba(37,99,235,.04)"></td>
+  </tr>`;
+  head.innerHTML=hhtml;
+  let bhtml='';
+  mets.forEach(met=>{
+    const isPos=met.is_positive!==false&&met.is_positive!=='FALSE';
+    const isTime=met.type==='time';
+    let tPlan=0,tFact=0,pCnt=0,fCnt=0;let cols='';
+    S.weekDates.forEach(d=>{
+      const ds=fmtISO(d),abs=isAbs(ds,mgr);
+      const row=getRow(ds,mgr);
+      const pv=getPlan('day',ds,mgr,met.metric_id);
+      const fv=row?getVal(row.row_id,met.metric_id):null;
+      const pct=pv&&fv!==null?Number(fv)/Number(pv)*100:null;
+      if(pv!==null){tPlan+=Number(pv);pCnt++;}if(fv!==null){tFact+=Number(fv);fCnt++;}
+      cols+=`<td class="wcp"><input class="wi" data-metric="${met.metric_id}" data-type="plan" data-date="${ds}" data-mgr="${mgr}"
+        type="${isTime?'text':'number'}" placeholder="—" value="${pv!==null?(isTime?fmtTime(pv):pv):''}"
+        ${abs?'readonly':''} onchange="onPlanCh(this)" ${abs?'title="Отсутствует"':''}></td>
+      <td class="wcf"><input class="wi fi" data-metric="${met.metric_id}" data-type="fact" data-date="${ds}" data-mgr="${mgr}" data-rowid="${row?.row_id||''}"
+        type="${isTime?'text':'number'}" placeholder="—" value="${fv!==null?(isTime?fmtTime(fv):fv):''}"
+        ${!isOwn||abs?'readonly':''} oninput="onFI2(this)" ${abs?'title="Отсутствует"':''}></td>
+      <td class="wcc ${pctCls(pct,isPos)}">${pct!==null?Math.round(pct)+'%':'—'}</td>`;
+    });
+    const agg=met.aggregation||'sum';
+    const dP=agg==='avg'&&pCnt>0?tPlan/pCnt:tPlan;
+    const dF=agg==='avg'&&fCnt>0?tFact/fCnt:tFact;
+    const tPct=tPlan>0?tFact/tPlan*100:null;
+    // weekly plan total input - editable by both manager and ROP
+    const existWeekTotal=isTime?fmtTime(tPlan):pCnt?tPlan:'';
+    cols+=`<td class="wtw-total wcp"><input class="wi" data-metric="${met.metric_id}" data-mgr="${mgr}" data-weekplan="1"
+      type="${isTime?'text':'number'}" placeholder="${isTime?'00:00:00':'итого'}" style="width:80px;border-bottom-color:var(--blue);font-weight:700;color:var(--blue)"
+      title="Введите итого на неделю → нажмите Раскидать по дням"></td>`;
+    bhtml+=`<tr><td><div class="tmn"><span class="tme">${met.emoji||'📊'}</span>${met.name}</div></td>${cols}
+      <td class="tnum fw7">${pCnt?fmtNum(dP,met.type):'—'}</td>
+      <td class="tnum fw7">${fCnt?fmtNum(dF,met.type):'—'}</td>
+      <td class="${pctCls(tPct,isPos)}">${tPct!==null?Math.round(tPct)+'%':'—'}</td></tr>`;
+  });
+  body.innerHTML=weekPlanHeaderRow+bhtml;
+}
+function onFI2(el){const p=Number(el.closest('tr')?.querySelector(`[data-metric="${el.dataset.metric}"][data-type="plan"]`)?.value);if(p>0){const pct=Number(el.value)/p*100;el.style.color=pct>=100?'var(--green)':pct>=70?'var(--amber)':'var(--red)';}}
+
+// Distribute week plan from weekplan row inputs
+async function distributeWeekPlan(mgr){
+  if(!mgr)mgr=document.getElementById('dlyMgr')?.value;if(!mgr)return;
+  const plans=[];
+  const mgrId=mgr||document.getElementById('dlyMgr')?.value;
+  document.querySelectorAll('[data-weekplan="1"]').forEach(el=>{
+    if(!el.value||el.dataset.mgr!==mgrId)return;
+    const metId=el.dataset.metric;
+    const met=S.metrics.find(m=>m.metric_id===metId);
+    const total=met?.type==='time'?parseTime(el.value):Number(el.value);
+    if(!total||isNaN(total))return;
+    const workDays=S.weekDates.filter(d=>!isAbs(fmtISO(d),mgrId));
+    if(!workDays.length)return;
+    const perDay=Math.round(total/workDays.length);
+    workDays.forEach((d,i)=>{
+      const ds=fmtISO(d);
+      const val=i===workDays.length-1?total-perDay*(workDays.length-1):perDay;
+      plans.push({period_type:'day',date:ds,manager_id:mgrId,metric_id:metId,planned_value:val});
+    });
+  });
+  if(!plans.length){toast('Введите план в колонку "Нед. план" и нажмите Раскидать','warning');return;}
+  try{
+    await retry(()=>apiPost({action:'savePlans',plans}));
+    plans.forEach(p=>upsertPlan(p));
+    toast('✅ Недельный план раскидан по дням','success');rdWeek();
+  }catch(e){toast('Ошибка: '+e.message,'error');}
+}
+// ── SAVE FACTS ──
+async function saveFact(){
+  const mgr=document.getElementById('dlyMgr')?.value;if(!mgr)return;
+  const inputs=[...document.querySelectorAll(S.dView==='day'?'#dvDay [data-type="fact"]':'#dvWeek [data-type="fact"]')];
+  const nullMets=[];
+  inputs.forEach(el=>{
+    if((el.value===''||el.value===null)&&!isAbs(el.dataset.date,mgr)){
+      const met=S.metrics.find(m=>m.metric_id===el.dataset.metric);
+      if(met?.required!==false)nullMets.push(met?.name||el.dataset.metric);
+    }
+  });
+  if(nullMets.length){
+    document.getElementById('mNullList').innerHTML=nullMets.map(n=>`<div style="padding:3px 0;border-bottom:1px solid var(--border)">• ${n}</div>`).join('');
+    S.pendingSave={inputs,mgr};openM('mNull');return;
+  }
+  await doSave(inputs,mgr,false);
+}
+async function saveWithZeros(){
+  closeM('mNull');if(!S.pendingSave)return;
+  const{inputs,mgr}=S.pendingSave;
+  inputs.forEach(el=>{if(el.value===''||el.value===null)el.value='0';});
+  await doSave(inputs,mgr,true);S.pendingSave=null;
+}
+async function doSave(inputs,mgr,fillNulls){
+  setSS('load','Сохранение...');
+  const byDate={};inputs.forEach(el=>{if(!byDate[el.dataset.date])byDate[el.dataset.date]=[];byDate[el.dataset.date].push(el);});
+  let saved=0,errs=0,skipped=0;
+  for(const[ds,els]of Object.entries(byDate)){
+    if(isAbs(ds,mgr))continue;
+    try{
+      let row=getRow(ds,mgr);
+      if(!row){const res=await retry(()=>apiPost({action:'createFactRow',date:ds,manager_id:mgr,status:'active'}));row={row_id:res.row_id,date:ds,manager_id:mgr,status:'active'};S.factRows.push(row);}
+      for(const el of els){
+        if(el.value===''&&!fillNulls)continue;
+        const met=S.metrics.find(m=>m.metric_id===el.dataset.metric);
+        const val=met?.type==='time'?parseTime(el.value||'0'):Number(el.value||0);
+        // DUPLICATE CHECK: if value is identical to existing - skip
+        const existingVal=getVal(row.row_id,el.dataset.metric);
+        if(existingVal!==null&&existingVal!==''&&Number(existingVal)===Number(val)){
+          skipped++;continue; // same value, no need to save
+        }
+        await retry(()=>apiPost({action:'updateMetric',row_id:row.row_id,metric_id:el.dataset.metric,value:val,user:S.user?.name,manager_id:mgr}));
+        upsertFM({row_id:row.row_id,metric_id:el.dataset.metric,value:val,updated_at:new Date().toISOString()});
+        saved++;
+      }
+    }catch(e){errs++;console.error(ds,e);}
+  }
+  let msg=`✅ Сохранено (${saved} метрик)`;
+  if(skipped)msg+=`, пропущено дублей: ${skipped}`;
+  if(errs)toast(`Сохранено: ${saved}, ошибок: ${errs}`,'warning');else toast(msg,'success');
+  setSS('ok');
+}
+
+// ── ABSENT ──
+function openAbsModal(){document.getElementById('absDate').value=fmtISO(new Date());const mgr=document.getElementById('dlyMgr')?.value;if(mgr)document.getElementById('absMgr').value=mgr;openM('mAbsent');}
+async function saveAbsent(){
+  const mgr=document.getElementById('absMgr').value,date=document.getElementById('absDate').value,type=document.getElementById('absType').value;
+  closeM('mAbsent');
+  try{await retry(()=>apiPost({action:'setAbsent',date,manager_id:mgr,status:type}));
+  const ex=S.factRows.findIndex(r=>r.date===date&&r.manager_id===mgr);const obj={row_id:`${date}_${mgr}`,date,manager_id:mgr,status:type};
+  if(ex>=0)S.factRows[ex]=obj;else S.factRows.push(obj);
+  toast('Отсутствие отмечено','success');rdDaily();}catch(e){toast('Ошибка: '+e.message,'error');}
+}
+
+// ── WEEKLY PLAN MODAL ──
+function openWplan(){
+  const mgr=document.getElementById('dlyMgr')?.value;if(mgr)document.getElementById('wplanMgr').value=mgr;
+  const fields=document.getElementById('wplanFields');fields.innerHTML='';
+  getActiveMets().forEach(met=>{
+    const div=document.createElement('div');div.style.cssText='display:flex;align-items:center;gap:8px;padding:7px;background:var(--surf2);border:1px solid var(--border);border-radius:6px';
+    div.innerHTML=`<span style="font-size:15px">${met.emoji||'📊'}</span><span style="flex:1;font-size:12px;font-weight:500">${met.name}</span>
+      <input class="mi" style="width:110px;text-align:right" type="${met.type==='time'?'text':'number'}" placeholder="${met.type==='time'?'00:00':'0'}" id="wp_${met.metric_id}" data-t="${met.type}">`;
+    fields.appendChild(div);
+  });
+  document.getElementById('wplanMgrWrap').style.display=S.user?.is_rop?'block':'none';
+  openM('mWplan');
+}
+async function applyWplan(){
+  const mgr=document.getElementById('wplanMgr').value||document.getElementById('dlyMgr')?.value;if(!mgr)return;
+  const plans=[];const existDays=[];
+  getActiveMets().forEach(met=>{
+    const el=document.getElementById('wp_'+met.metric_id);if(!el||!el.value)return;
+    const total=met.type==='time'?parseTime(el.value):Number(el.value);if(!total||isNaN(total))return;
+    const workDays=S.weekDates.filter(d=>!isAbs(fmtISO(d),mgr));if(!workDays.length)return;
+    const perDay=Math.round(total/workDays.length);
+    workDays.forEach((d,i)=>{const ds=fmtISO(d);if(getPlan('day',ds,mgr,met.metric_id)!==null)existDays.push(ds);
+      plans.push({period_type:'day',date:ds,manager_id:mgr,metric_id:met.metric_id,planned_value:i===workDays.length-1?total-perDay*(workDays.length-1):perDay});});
+  });
+  const doIt=async()=>{closeM('mWplan');try{await retry(()=>apiPost({action:'savePlans',plans}));plans.forEach(p=>upsertPlan(p));toast(`✅ Недельный план раскидан`,'success');rdDaily();}catch(e){toast('Ошибка: '+e.message,'error');}};
+  const uniq=[...new Set(existDays)];if(uniq.length>0)confirm2('Перезаписать план?',`Для ${uniq.length} дней уже есть план. Перезаписать?`,doIt);else await doIt();
+}
+
+// ── MONTH PLAN ──
+function rdMplan(){
+  const ym=document.getElementById('mplanSel')?.value;if(!ym)return;
+  const isRop=S.user?.is_rop;
+  const c=document.getElementById('mplanGrid');c.innerHTML='';
+  if(isRop)c.appendChild(buildMCard('all','all',ym,'🏢 Весь отдел — итого (только для просмотра)',false,false));
+  S.managers.forEach(m=>c.appendChild(buildMCard(m.manager_id,m.manager_id,ym,'👤 '+m.name,true,false)));
+  if(isRop){const w=document.createElement('div');w.innerHTML='<div style="font-size:13px;font-weight:700;margin-bottom:10px">🔄 Планы конверсий (%)</div>';w.appendChild(buildConvCard(ym,true));c.appendChild(w);}
+}
+function buildMCard(who,mgrId,ym,title,editable,isDept){
+  const card=document.createElement('div');card.className='mcard';
+  const canEdit=editable&&!isDept;
+  card.innerHTML=`<div class="mcard-hd"><div class="mcard-t">${title}</div>${isDept?'<span class="badge-gray badge" style="font-size:10px">Сумма по отделу</span>':''}${canEdit?'<button class="btn bp btn-xs" onclick="addMetToCard(this,\''+mgrId+'\',\''+ym+'\')">+ Метрика</button>':''}</div>`;
+  const rowsWrap=document.createElement('div');rowsWrap.id='mcard_'+mgrId;
+  const metricsForCard=S.metrics.filter(m=>m.active===true);
+  metricsForCard.forEach(met=>{
+    rowsWrap.appendChild(buildMMetRow(met,who,mgrId,ym,canEdit));
+  });
+  card.appendChild(rowsWrap);
+  if(canEdit){
+    setTimeout(()=>{
+      try{new Sortable(rowsWrap,{handle:'.dh',animation:120,ghostClass:'sortable-ghost'});}catch(e){}
+    },100);
+  }
+  return card;
+}
+function buildMMetRow(met,who,mgrId,ym,editable){
+  let pv=null;
+  if(who==='all'){const vs=S.managers.map(m=>getMonPlan(ym,m.manager_id,met.metric_id)).filter(Boolean).map(p=>Number(p.planned_value));pv=vs.length?vs.reduce((a,b)=>a+b,0):null;}
+  else{const p=getMonPlan(ym,mgrId,met.metric_id);pv=p?p.planned_value:null;}
+  const isTime=met.type==='time';
+  const row=document.createElement('div');row.className='mmet-row';
+  row.innerHTML=`${editable?'<span class="dh" title="Перетащить">⠿</span>':''}
+    <div class="mmet-n"><span>${met.emoji||'📊'}</span>${met.name}</div>
+    <input class="mpi" type="${isTime?'text':'number'}" placeholder="${isTime?'00:00':'0'}"
+      value="${pv!==null?(isTime?fmtTime(pv):pv):''}"
+      data-metric="${met.metric_id}" data-mgr="${mgrId}" data-ym="${ym}" data-t="${met.type}"
+      ${!editable?'readonly':''}>
+    ${editable?'<button class="btn bg btn-xs" onclick="this.closest(\'.mmet-row\').remove()">✕</button>':''}`;
+  return row;
+}
+function buildConvCard(ym,editable){
+  const card=document.createElement('div');card.className='mcard';
+  card.innerHTML='<div class="mcard-hd"><div class="mcard-t">🔄 Плановые конверсии (%)</div></div>';
+  S.convs.forEach(conv=>{
+    const cp=getConvPlan(ym,'all',conv.conversion_id);const pv=cp?cp.planned_value:null;
+    const row=document.createElement('div');row.className='mmet-row';
+    row.innerHTML=`<div class="mmet-n">${conv.name}</div>
+      <input class="mpi" type="number" step="0.1" placeholder="0" value="${pv!==null?pv:''}"
+        data-conv="${conv.conversion_id}" data-ym="${ym}" ${!editable?'readonly':''}>`;
+    card.appendChild(row);
+  });
+  return card;
+}
+function addMetToCard(btn,mgrId,ym){
+  const wrap=document.getElementById('mcard_'+mgrId);if(!wrap)return;
+  const usedIds=[...wrap.querySelectorAll('[data-metric]')].map(i=>i.dataset.metric);
+  const avail=getActiveMets().filter(m=>!usedIds.includes(m.metric_id));
+  if(!avail.length){toast('Все метрики уже добавлены','info');return;}
+  const met=avail[0]; // add first available; user can choose via existing rows
+  wrap.appendChild(buildMMetRow(met,'specific',mgrId,ym,true));
+}
+async function saveMplan(){
+  const metPlans=[],convPs=[];
+  document.querySelectorAll('.mpi[data-metric]').forEach(el=>{
+    if(el.readOnly)return; // skip readonly (dept total)
+    if(!el.dataset.mgr||el.dataset.mgr==='all')return; // skip dept total
+    if(el.value===''||el.value===null||el.value===undefined)return;
+    const met=S.metrics.find(m=>m.metric_id===el.dataset.metric);
+    const val=met?.type==='time'?parseTime(el.value):Number(el.value);
+    if(isNaN(val)||val<0)return;
+    metPlans.push({period_type:'month',date:el.dataset.ym,manager_id:el.dataset.mgr,metric_id:el.dataset.metric,planned_value:val});
+  });
+  document.querySelectorAll('.mpi[data-conv]').forEach(el=>{
+    if(!el.value||el.readOnly)return;
+    convPs.push({period:el.dataset.ym,manager_id:'all',conversion_id:el.dataset.conv,planned_value:Number(el.value)});
+  });
+  try{
+    if(metPlans.length)await retry(()=>apiPost({action:'savePlans',plans:metPlans}));
+    if(convPs.length)await retry(()=>apiPost({action:'saveConversionPlans',plans:convPs}));
+    metPlans.forEach(p=>upsertPlan(p));
+    S.convPlans=S.convPlans.filter(p=>!convPs.find(np=>np.period===p.period&&np.conversion_id===p.conversion_id));
+    convPs.forEach(p=>S.convPlans.push({...p,cp_id:`${p.period}_all_${p.conversion_id}`}));
+    toast('✅ Месячный план сохранён','success');
+    // Reload from Sheets to confirm data persisted
+    await loadAll();
+    rdMplan();
+  }catch(e){toast('Ошибка: '+e.message,'error');}
+}
+function openDistConf(){
+  const ym=document.getElementById('mplanSel')?.value;if(!ym)return;
+  confirm2('📆 Раскидать план по дням',`Месячные планы будут равномерно распределены по рабочим дням ${ym}, пропуская выходные и дни отсутствия.`,async()=>{
+    try{
+      for(const mg of S.managers){
+        const absDates=S.factRows.filter(r=>r.manager_id===mg.manager_id&&r.status!=='active'&&r.date.startsWith(ym)).map(r=>r.date);
+        for(const met of getActiveMets()){
+          const mp=getMonPlan(ym,mg.manager_id,met.metric_id);if(!mp)continue;
+          await retry(()=>apiPost({action:'distributeMonthlyPlan',manager_id:mg.manager_id,month:ym,metric_id:met.metric_id,total_value:Number(mp.planned_value),absent_dates:absDates}));
+        }
+      }
+      await loadAll();toast('✅ План распределён','success');
+    }catch(e){toast('Ошибка: '+e.message,'error');}
+  });
+}
+
+// ── SETTINGS ──
+function rdSett(){
+  document.getElementById('scriptUrl').value=S.url||'';
+  document.getElementById('codeDisp').textContent=APPSSCRIPT;
+  rdMgrList();rdMetList();rdConvList();rdFunnelCfg();rdKpiCfg();
+}
+function rdMgrList(){
+  const c=document.getElementById('mgrList');c.innerHTML='';
+  S.managers.forEach((m,i)=>{
+    const row=document.createElement('div');row.style.cssText='display:flex;gap:7px;align-items:center;margin-bottom:7px';
+    row.innerHTML=`<input class="mi" style="flex:2" value="${m.name}" placeholder="ФИО" onchange="S.managers[${i}].name=this.value">
+      <input class="mi" style="flex:2" value="${m.email||''}" placeholder="Email" type="email" onchange="S.managers[${i}].email=this.value">
+      <button class="btn bd btn-xs" onclick="S.managers.splice(${i},1);rdMgrList()">✕</button>`;
+    c.appendChild(row);
+  });
+}
+function addMgr(){S.managers.push({manager_id:genId('mgr'),name:'',email:'',active:true});rdMgrList();}
+async function saveMgrs(){
+  try{await retry(()=>apiPost({action:'saveManagers',managers:S.managers}));toast('✅ Менеджеры сохранены','success');fillAllSels();}catch(e){toast('Ошибка: '+e.message,'error');}
+}
+let sortMets=null;
+function rdMetList(){
+  const c=document.getElementById('metsList');c.innerHTML='';
+  getActiveMets().forEach((m,idx)=>{
+    const realIdx=S.metrics.indexOf(m);const row=document.createElement('div');row.className='msr';row.dataset.idx=realIdx;
+    row.innerHTML=`<span class="dh">⠿</span>
+      <input class="ismp" style="width:30px;text-align:center" value="${m.emoji||'📊'}" onchange="S.metrics[${realIdx}].emoji=this.value">
+      <input class="ismp" style="flex:1" value="${m.name}" onchange="S.metrics[${realIdx}].name=this.value">
+      <select class="ismp" onchange="S.metrics[${realIdx}].type=this.value"><option value="number" ${m.type==='number'?'selected':''}>Число</option><option value="currency" ${m.type==='currency'?'selected':''}>₽</option><option value="time" ${m.type==='time'?'selected':''}>⏱</option></select>
+      <select class="ismp" onchange="S.metrics[${realIdx}].aggregation=this.value"><option value="sum" ${(m.aggregation||'sum')==='sum'?'selected':''}>Сумма</option><option value="avg" ${m.aggregation==='avg'?'selected':''}>Среднее</option></select>
+      <select class="ismp" onchange="S.metrics[${realIdx}].is_positive=this.value==='true'"><option value="true" ${m.is_positive!==false&&m.is_positive!=='FALSE'?'selected':''}>Обычная ↑</option><option value="false" ${m.is_positive===false||m.is_positive==='FALSE'?'selected':''}>Инверс ↓</option></select>
+      <button class="btn bd btn-xs" onclick="delMet(${realIdx})">✕</button>`;
+    c.appendChild(row);
+  });
+  if(sortMets)sortMets.destroy();
+  sortMets=new Sortable(c,{handle:'.dh',animation:120,ghostClass:'sortable-ghost',onEnd:()=>{
+    const order=[...c.querySelectorAll('.msr')].map(el=>parseInt(el.dataset.idx));
+    const reord=order.map(i=>S.metrics[i]);const inact=S.metrics.filter(m=>m.active===false||m.active==='FALSE');S.metrics=[...reord,...inact];
+  }});
+}
+function delMet(idx){confirm2('Удалить метрику?',`"${S.metrics[idx].name}" будет деактивирована.`,()=>{S.metrics[idx].active=false;saveMetConf();rdMetList();});}
+async function saveMetConf(){try{await retry(()=>apiPost({action:'saveMetrics',metrics:S.metrics}));toast('✅ Метрики сохранены','success');}catch(e){toast('Ошибка: '+e.message,'error');}}
+function saveNewMetric(){
+  const name=document.getElementById('nmn').value.trim();if(!name){toast('Введите название','warning');return;}
+  S.metrics.push({metric_id:genId('met'),name,emoji:document.getElementById('nme').value||'📊',type:document.getElementById('nmt').value,aggregation:document.getElementById('nma').value,is_positive:document.getElementById('nmi').value!=='true',required:document.getElementById('nmr').value==='true',sort_order:S.metrics.length,active:true});
+  closeM('mAddMet');rdMetList();toast('Добавлено. Сохраните.','info');
+}
+function rdConvList(){
+  const c=document.getElementById('convsList');c.innerHTML='';
+  S.convs.forEach((conv,idx)=>{
+    const row=document.createElement('div');row.className='msr';
+    const mOpts=getActiveMets().map(m=>`<option value="${m.metric_id}" ${conv.numerator_metric===m.metric_id?'selected':''}>${m.name}</option>`).join('');
+    const mOpts2=getActiveMets().map(m=>`<option value="${m.metric_id}" ${conv.denominator_metric===m.metric_id?'selected':''}>${m.name}</option>`).join('');
+    row.innerHTML=`<input class="ismp" style="flex:2" value="${conv.name}" onchange="S.convs[${idx}].name=this.value">
+      <span style="font-size:10px;color:var(--text3)">Ч:</span><select class="ismp" style="flex:1" onchange="S.convs[${idx}].numerator_metric=this.value">${mOpts}</select>
+      <span style="font-size:10px;color:var(--text3)">З:</span><select class="ismp" style="flex:1" onchange="S.convs[${idx}].denominator_metric=this.value">${mOpts2}</select>
+      <select class="ismp" onchange="S.convs[${idx}].is_inverse=this.value==='true'"><option value="false" ${!conv.is_inverse?'selected':''}>Обычная</option><option value="true" ${conv.is_inverse?'selected':''}>Инверс.</option></select>
+      <button class="btn bd btn-xs" onclick="S.convs.splice(${idx},1);rdConvList()">✕</button>`;
+    c.appendChild(row);
+  });
+}
+function openAddConv(){const opts=getActiveMets().map(m=>`<option value="${m.metric_id}">${m.name}</option>`).join('');document.getElementById('ncNum').innerHTML=opts;document.getElementById('ncDen').innerHTML=opts;openM('mAddConv');}
+function saveNewConv(){const name=document.getElementById('ncn').value.trim();if(!name){toast('Введите название','warning');return;}S.convs.push({conversion_id:genId('conv'),name,numerator_metric:document.getElementById('ncNum').value,denominator_metric:document.getElementById('ncDen').value,is_inverse:document.getElementById('nci').value==='true',active:true});closeM('mAddConv');rdConvList();toast('Добавлено. Сохраните.','info');}
+async function saveConvConf(){try{await retry(()=>apiPost({action:'saveConversions',conversions:S.convs}));toast('✅ Конверсии сохранены','success');}catch(e){toast('Ошибка: '+e.message,'error');}}
+
+// Funnel config
+let sortFunnel=null;
+function rdFunnelCfg(){
+  const avail=document.getElementById('funnelAvailList');const sel=document.getElementById('funnelSelList');
+  if(!avail||!sel)return;
+  const selected=S.funnelMetrics||getActiveMets().map(m=>m.metric_id);
+  avail.innerHTML='';sel.innerHTML='';
+  getActiveMets().filter(m=>!selected.includes(m.metric_id)).forEach(m=>{
+    const btn=document.createElement('button');btn.className='btn bg btn-xs';
+    btn.textContent=(m.emoji||'')+' '+m.name;
+    btn.onclick=()=>{if(!S.funnelMetrics)S.funnelMetrics=[];S.funnelMetrics.push(m.metric_id);rdFunnelCfg();};
+    avail.appendChild(btn);
+  });
+  selected.forEach(mid=>{
+    const m=S.metrics.find(x=>x.metric_id===mid);if(!m)return;
+    const row=document.createElement('div');row.className='msr';row.dataset.mid=mid;
+    row.innerHTML=`<span class="dh">⠿</span><span style="flex:1;font-size:12px">${m.emoji||''} ${m.name}</span>
+      <button class="btn bd btn-xs" onclick="S.funnelMetrics=S.funnelMetrics.filter(x=>x!=='${mid}');rdFunnelCfg()">✕</button>`;
+    sel.appendChild(row);
+  });
+  if(sortFunnel)sortFunnel.destroy();
+  sortFunnel=new Sortable(sel,{handle:'.dh',animation:120,ghostClass:'sortable-ghost',onEnd:()=>{S.funnelMetrics=[...sel.querySelectorAll('[data-mid]')].map(el=>el.dataset.mid);}});
+}
+function saveFunnelCfg(){saveCfg();toast('✅ Воронка сохранена','success');}
+
+// KPI config
+let sortKpi=null;
+function rdKpiCfg(){
+  const avail=document.getElementById('kpiAvailList');const sel=document.getElementById('kpiSelList');
+  if(!avail||!sel)return;
+  const selected=S.kpiMetrics||getActiveMets().slice(0,4).map(m=>m.metric_id);
+  avail.innerHTML='';sel.innerHTML='';
+  getActiveMets().filter(m=>!selected.includes(m.metric_id)).forEach(m=>{
+    const btn=document.createElement('button');btn.className='btn bg btn-xs';
+    btn.textContent=(m.emoji||'')+' '+m.name;
+    btn.onclick=()=>{if(!S.kpiMetrics)S.kpiMetrics=[];S.kpiMetrics.push(m.metric_id);rdKpiCfg();};
+    avail.appendChild(btn);
+  });
+  selected.forEach(mid=>{
+    const m=S.metrics.find(x=>x.metric_id===mid);if(!m)return;
+    const row=document.createElement('div');row.className='msr';row.dataset.mid=mid;
+    row.innerHTML=`<span class="dh">⠿</span><span style="flex:1;font-size:12px">${m.emoji||''} ${m.name}</span>
+      <button class="btn bd btn-xs" onclick="S.kpiMetrics=S.kpiMetrics.filter(x=>x!=='${mid}');rdKpiCfg()">✕</button>`;
+    sel.appendChild(row);
+  });
+  if(sortKpi)sortKpi.destroy();
+  sortKpi=new Sortable(sel,{handle:'.dh',animation:120,ghostClass:'sortable-ghost',onEnd:()=>{S.kpiMetrics=[...sel.querySelectorAll('[data-mid]')].map(el=>el.dataset.mid);}});
+}
+function saveKpiCfg(){saveCfg();toast('✅ KPI карточки сохранены','success');}
+
+async function saveUrl(){const v=document.getElementById('scriptUrl').value.trim();if(!v){toast('Введите URL','warning');return;}S.url=v;try{localStorage.setItem(URL_KEY,v);}catch(e){}toast('✅ URL сохранён','success');loadAll();}
+async function testConn(){if(!S.url){toast('Введите URL','warning');return;}try{const r=await retry(()=>apiGet({action:'ping'}));toast('✅ OK v'+r.version,'success');}catch(e){toast('❌ '+e.message,'error');}}
+function copyCode(){navigator.clipboard.writeText(APPSSCRIPT).then(()=>toast('✅ Код скопирован','success'));}
+async function changePwd(){const pwd=document.getElementById('newPwd').value;if(!pwd){toast('Введите пароль','warning');return;}try{await retry(()=>apiPost({action:'changePassword',new_password:pwd}));S.ropPwd=pwd;toast('✅ Пароль изменён','success');}catch(e){toast('Ошибка: '+e.message,'error');}}
+async function sendRem(){
+  const today=fmtISO(new Date());
+  const unfilled=S.managers.filter(mg=>{if(isAbs(today,mg.manager_id))return false;const row=getRow(today,mg.manager_id);if(!row)return true;return getActiveMets().filter(m=>m.required!==false).some(m=>{const v=getVal(row.row_id,m.metric_id);return v===null||v==='';}); });
+  if(!unfilled.length){toast('✅ Все заполнили данные','success');return;}
+  try{const r=await retry(()=>apiPost({action:'sendReminder',manager_ids:unfilled.map(m=>m.manager_id),date:today,crm_url:window.location.href}));document.getElementById('remSt').textContent=`Отправлено: ${r.sent}`;toast(`✅ Напоминания отправлены (${r.sent})`,'success');}catch(e){toast('Ошибка: '+e.message,'error');}
+}
+
+// ── DESCRIPTION ──
+const DEFAULT_RULES_TEXT=`1. Коммуникация
+Что можно:
+• Звонить только через корпоративную АТС. Все разговоры должны записываться.
+• Использовать корпоративные мессенджеры и соцсети, если они одобрены в МРЦ.
+• Отправлять письма только с корпоративной почты по согласованным шаблонам.
+• При первом контакте уточнять у РП удобный канал связи и комфортную частоту общения.
+
+Что нельзя:
+• Звонить с личного телефона.
+• Писать РП с личных аккаунтов Telegram, WhatsApp, Viber и других мессенджеров.
+• Использовать личную почту для переписки.
+• Навязывать свой способ коммуникации, если у РП есть предпочтения в рамках рабочих каналов.
+
+2. Встречи и онлайн-презентации
+Что можно:
+• Проводить демонстрацию личного кабинета РП после регистрации.
+• Показывать экран и рассказывать о выгодах и возможностях сервиса.
+• Записывать встречи в корпоративных сервисах (например, Толк) только с согласия РП.
+• Использовать записи встреч для контроля качества и разбора ошибок.
+
+Что нельзя:
+• Использовать личные Zoom, Skype, Google Meet и другие некорпоративные сервисы.
+• Записывать встречу без согласия РП.
+• Передавать РП свои логины и пароли от кабинета.
+
+3. Работа в CRM (Контур.Продажи)
+Обязательно после каждого разговора:
+• Поставить актуальный статус предложения.
+• Указать дату следующего контакта.
+• Зафиксировать договорённости в комментариях.
+• Для активного РП — добавить инфоповод.
+• Для нового РП — внести код РП в предложение «Обслуживание».
+
+Дополнительно:
+• При статусе «Отказ» обязательно указывать причину отказа.
+• Предложение на «Подключение» создаётся до регистрации РП.
+• Предложение «Обслуживание» создаётся только после регистрации РП.
+
+Что нельзя:
+• Оставлять карточку без комментариев и следующего контакта.
+• Ставить отказ без причины.
+• Создавать предложение «Обслуживание» до регистрации.
+
+4. Просрочки и работа с контактами
+Основные правила:
+• Нельзя допускать просрочку контактов с РП.
+• Для активных РП контакт должен быть минимум 1 раз в 30 дней, желательно — 2 раза в месяц.
+• Следующий контакт всегда планируется сразу после разговора.
+
+Особые случаи:
+• Если РП хочет общаться реже — зафиксировать договорённость в CRM и соблюдать её.
+• Для «умирающего» РП: не более 3 попыток контакта за 45 дней, не звонить чаще 1 раза в неделю.
+• Для «мёртвого» РП: только 1 звонок в квартал, только по согласованию с РОПом.
+
+5. Запрещённые действия
+Категорически запрещено:
+• Отправлять заявку за РП.
+• Использовать кабинет РП самостоятельно.
+• Запрашивать у РП логин и пароль.
+• Выставлять счёт до отправки заявки РП.
+• Консультировать по тарифам и ценам вместо отдела продаж.
+• Обещать вознаграждение по продуктам или акциям без проверки условий.
+• Ставить отказ без предварительного открепления.
+• Обсуждать внутренние процессы закрепления, броней и пересечений.
+
+6. Обязательные действия
+Перед первым контактом:
+• Проверить пересечения по ИНН.
+
+При регистрации РП:
+• Использовать специальную ссылку для автоматического закрепления.
+
+После регистрации:
+• Создать предложение «Обслуживание» и указать код РП.
+
+Если РП просит помощь по сервису:
+• Перенаправить в техподдержку или профильному менеджеру.
+
+Если РП жалуется на отсутствие вознаграждения, проверить:
+• Заявка отправлена до счёта.
+• Не было онлайн-заявки с сайта.
+• Сумма более 1000 ₽.
+• При ошибке — создать инцидент в ОРП.
+
+При пересечении с другим МПП:
+• Сообщить руководителю. Не решать конфликт самостоятельно.
+
+Если РП отказался:
+• Зафиксировать причину.
+• Согласовать открепление с РОПом.
+• После согласования открепить РП.
+
+7. Контроль просрочки
+Ежедневно:
+• Проверять задачи и перезвоны в CRM.
+
+Если просрочка более 7 дней:
+• Самостоятельно перенести дату контакта.
+• Написать или позвонить РП с извинениями.
+
+Если просрочка более 30 дней:
+• Это считается нарушением регламента при отсутствии уважительной причины.`;
+function rdDesc(){
+  const isRop=S.user?.is_rop;
+  const list=document.getElementById('descMetList');list.innerHTML='';
+  // managers don't see metric descriptions
+  if(!isRop){list.closest('.desc-section').style.display='none';}
+  else{list.closest('.desc-section').style.display='block';}
+  getActiveMets().forEach(met=>{
+    const desc=S.descData[met.metric_id]||{rop:'',mpp:''};
+    const row=document.createElement('div');row.className='desc-met-row';
+    row.innerHTML=`<div class="desc-met-hd"><span>${met.emoji||'📊'}</span>${met.name}</div>
+      <div class="desc-met-body">
+        <div><div style="font-size:10px;font-weight:600;color:var(--text3);margin-bottom:3px">Для РОПа</div>
+          <textarea class="desc-textarea" data-mid="${met.metric_id}" data-role="rop" ${!isRop?'readonly':''}>${desc.rop||''}</textarea></div>
+        <div><div style="font-size:10px;font-weight:600;color:var(--text3);margin-bottom:3px">Для менеджера</div>
+          <textarea class="desc-textarea" data-mid="${met.metric_id}" data-role="mpp" ${!isRop?'readonly':''}>${desc.mpp||''}</textarea></div>
+      </div>`;
+    list.appendChild(row);
+  });
+  const rules=document.getElementById('descRules');
+  if(rules){
+    if(!S.descRules)S.descRules=DEFAULT_RULES_TEXT;
+    rules.value=S.descRules;
+    rules.readOnly=!isRop;
+    rules.style.color=isRop?'var(--text)':'var(--text2)';
+    rules.style.background=isRop?'var(--surf)':'var(--surf2)';
+    rules.style.border=isRop?'1.5px solid var(--border2)':'none';
+    rules.style.padding=isRop?'10px 12px':'0';
+    rules.style.resize=isRop?'vertical':'none';
+  }
+}
+function saveDesc(){
+  document.querySelectorAll('.desc-textarea').forEach(el=>{
+    const mid=el.dataset.mid,role=el.dataset.role;
+    if(!S.descData[mid])S.descData[mid]={rop:'',mpp:''};
+    S.descData[mid][role]=el.value;
+  });
+  S.descRules=document.getElementById('descRules').value;
+  saveCfg();toast('✅ Описание сохранено','success');
+}
+
+// ── BOOT ──
+function toggleCalPicker(){
+  const p=document.getElementById('calPicker');
+  if(p)p.style.display=p.style.display==='none'?'block':'none';
+}
+function goToDate(val){
+  if(!val)return;
+  const[y,m,d]=val.split('-').map(Number);
+  const date=new Date(y,m-1,d);
+  S.weekRef=date;
+  S.weekDates=getWeekDates(date);
+  S.selDay=date;
+  document.getElementById('calPicker').style.display='none';
+  rdSidebar();rdDay();
+}
+function runDiag(){
+  const d=new Date(2026,4,18);
+  const ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const mgrs=S.managers;
+  const mgr=mgrs[0]?.manager_id||'?';
+  const row=S.factRows.find(r=>r.date===ds&&r.manager_id===mgr);
+  const planRow=S.plans.find(p=>p.date===ds&&p.manager_id===mgr&&p.metric_id==='m_revenue');
+  const factVal=row?S.factMetrics.find(f=>f.row_id===row.row_id&&f.metric_id==='m_revenue'):null;
+  const dp=document.getElementById('dashDayPick')?.value;
+  const msg=[
+    'S.dashPer: '+S.dashPer,
+    'dashDayPick.value: '+dp,
+    'S.managers[0].manager_id: '+mgr,
+    'S.factRows.length: '+S.factRows.length,
+    'S.plans.length: '+S.plans.length,
+    'S.factMetrics.length: '+S.factMetrics.length,
+    'getActiveMets().length: '+S.metrics.filter(m=>m.active===true).length,
+    '---',
+    'factRow for 2026-05-18: '+(row?JSON.stringify(row):'NOT FOUND'),
+    'planRow for 2026-05-18 revenue: '+(planRow?planRow.planned_value:'NOT FOUND'),
+    'factMetric revenue: '+(factVal?factVal.value:'NOT FOUND'),
+    '---',
+    'getMgrs() ids: '+S.managers.filter(m=>m.active!==false).map(m=>m.manager_id).join(', '),
+    'dashMgr: '+S.dashMgr,
+  ].join('\n');
+  alert(msg);
+}
+function showUrlSetup(){
+  document.getElementById('loginOverlay').style.display='none';
+  document.getElementById('appHdr').style.display='flex';
+  document.getElementById('appWrap').style.display='flex';
+  S.user={manager_id:'setup',name:'Настройка',is_rop:true};
+  document.getElementById('uAva').textContent='⚙';document.getElementById('uName').textContent='Настройка';
+  goPg('sett',document.querySelector('[data-pg="sett"]'));
+}
+function boot(){
+  try{S.url=localStorage.getItem(URL_KEY)||'';}catch(e){}
+  loadCfg();
+  try{const t=JSON.parse(localStorage.getItem(TR_KEY)||'{}');setTimeout(()=>{const w=document.getElementById('trWD');if(w&&t.wd)w.value=t.wd;const p=document.getElementById('trPD');if(p&&t.pd)p.value=t.pd;},200);}catch(e){}
+  S.weekRef=new Date();S.weekDates=getWeekDates(S.weekRef);S.selDay=new Date();S.dashWeekRef=new Date();
+  S.metrics=[
+    {metric_id:'m_revenue', name:'Выручка',        emoji:'💰',type:'currency',aggregation:'sum',is_positive:true, required:true, sort_order:0,active:true},
+    {metric_id:'m_leads',   name:'Лиды',           emoji:'🎯',type:'number',  aggregation:'sum',is_positive:true, required:true, sort_order:1,active:true},
+    {metric_id:'m_requests',name:'Заявки',          emoji:'📋',type:'number',  aggregation:'sum',is_positive:true, required:true, sort_order:2,active:true},
+    {metric_id:'m_payments',name:'Оплаты',          emoji:'💳',type:'number',  aggregation:'sum',is_positive:true, required:true, sort_order:3,active:true},
+    {metric_id:'m_cards',   name:'Новые карты',     emoji:'🆕',type:'number',  aggregation:'sum',is_positive:true, required:true, sort_order:4,active:true},
+    {metric_id:'m_online',  name:'Онлайн встречи',  emoji:'📹',type:'number',  aggregation:'sum',is_positive:true, required:false,sort_order:5,active:true},
+    {metric_id:'m_calls',   name:'Звонки',          emoji:'📞',type:'number',  aggregation:'sum',is_positive:true, required:true, sort_order:6,active:true},
+    {metric_id:'m_overdue', name:'Просрочка',       emoji:'⚠️',type:'number',  aggregation:'sum',is_positive:false,required:false,sort_order:7,active:true},
+    {metric_id:'m_talktime',name:'Время разговора',  emoji:'⏱', type:'time',  aggregation:'avg',is_positive:true, required:false,sort_order:8,active:true},
+  ];
+  S.convs=[
+    {conversion_id:'cv1',name:'CV лид → заявка',   numerator_metric:'m_requests',denominator_metric:'m_leads',   is_inverse:false,active:true},
+    {conversion_id:'cv2',name:'CV заявка → оплата', numerator_metric:'m_payments',denominator_metric:'m_requests',is_inverse:false,active:true},
+  ];
+  try{const ses=JSON.parse(sessionStorage.getItem(SES_KEY)||'null');if(ses)S.user=ses;}catch(e){}
+  if(S.url){
+    setSS('load','Загрузка...');
+    apiGet({action:'getAll'}).then(d=>{
+      // normalize on boot too
+      const nb2=v=>v===true||v==='TRUE'||v==='true'||v===1;
+      const ns2=v=>String(v||'').trim();
+      if(d.managers?.length)S.managers=d.managers.map(m=>({...m,manager_id:ns2(m.manager_id),name:ns2(m.name),active:nb2(m.active)}));
+      if(d.metrics?.length)S.metrics=d.metrics.map(m=>({...m,metric_id:ns2(m.metric_id),active:nb2(m.active),is_positive:nb2(m.is_positive),required:nb2(m.required),aggregation:ns2(m.aggregation)||'sum',type:ns2(m.type)||'number'}));
+      const nd2=(v,rid)=>{const s=ns2(v);if(/^\d{4}-\d{2}$/.test(s))return s;if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;if(rid){const mm=ns2(rid).match(/(\d{4}-\d{2}-\d{2})/);if(mm)return mm[1];const mm2=ns2(rid).match(/(\d{4}-\d{2})(?!-\d{2})/);if(mm2)return mm2[1];}if(s.includes('T')){const dt=new Date(s);return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');}return s.slice(0,10);};
+      S.factRows=(d.factRows||[]).map(r=>({...r,date:nd2(r.date,r.row_id),manager_id:ns2(r.manager_id),status:ns2(r.status)||'active',row_id:ns2(r.row_id)}));
+      S.factMetrics=(d.factMetrics||[]).map(f=>({...f,row_id:ns2(f.row_id),metric_id:ns2(f.metric_id),value:f.value===''||f.value===null?null:f.value}));
+      S.plans=(d.plans||[]).map(p=>({...p,date:nd2(p.date,p.plan_id),manager_id:ns2(p.manager_id),metric_id:ns2(p.metric_id),period_type:ns2(p.period_type),planned_value:Number(p.planned_value)}));
+      if(d.convs?.length)S.convs=d.convs.map(c=>({...c,conversion_id:ns2(c.conversion_id),active:nb2(c.active),is_inverse:nb2(c.is_inverse),numerator_metric:ns2(c.numerator_metric),denominator_metric:ns2(c.denominator_metric)}));
+      S.convPlans=d.convPlans||[];S.ropPwd=d.ropPassword||'rop2024';
+      if(!S.funnelMetrics)S.funnelMetrics=S.metrics.filter(m=>m.active!==false&&m.active!=='FALSE').map(m=>m.metric_id);
+      if(!S.kpiMetrics)S.kpiMetrics=S.metrics.filter(m=>m.active!==false&&m.active!=='FALSE').slice(0,4).map(m=>m.metric_id);
+      setSS('ok');fillLoginSel();
+      if(S.user){showApp();fillAllSels();renderCurPg();startSync();}
+    }).catch(e=>{setSS('err','Ошибка');fillLoginSel();});
+  }else{fillLoginSel();}
+  setTimeout(()=>{const el=document.getElementById('codeDisp');if(el)el.textContent=APPSSCRIPT;},200);
+}
+boot();
+const APPSSCRIPT=`// ════════════════════════════════════════════════════════
+// Метрики РП — Google Apps Script Backend v3.1
+// 1. Google Sheets → Расширения → Apps Script
+// 2. Вставьте ВЕСЬ код, заменив всё что было
+// 3. Деплой → Новое развертывание → Веб-приложение
+//    Доступ: Все (анонимные пользователи)
+// 4. Скопируйте URL → вставьте в настройки CRM
+// ════════════════════════════════════════════════════════
+
+function SS(){return SpreadsheetApp.getActiveSpreadsheet();}
+
+function initSheets(){
+  const s=SS();
+  const SHEETS={
+    'managers':          ['manager_id','name','email','active'],
+    'fact_rows':         ['row_id','date','manager_id','status'],
+    'fact_metrics':      ['row_id','metric_id','value','updated_at'],
+    'metrics_config':    ['metric_id','name','emoji','type','aggregation','is_positive','required','sort_order','active'],
+    'plans':             ['plan_id','period_type','date','manager_id','metric_id','planned_value'],
+    'conversions_config':['conversion_id','name','numerator_metric','denominator_metric','is_inverse','active'],
+    'conversion_plans':  ['cp_id','period','manager_id','conversion_id','planned_value'],
+    'activity_log':      ['log_id','timestamp','user','manager_id','row_id','metric_id','metric_name','old_value','new_value'],
+    'settings':          ['key','value']
+  };
+  for(const[name,headers]of Object.entries(SHEETS)){
+    let sh=s.getSheetByName(name);
+    if(!sh){sh=s.insertSheet(name);sh.appendRow(headers);sh.getRange(1,1,1,headers.length).setFontWeight('bold').setBackground('#e8eaf6');}
+  }
+  if(!getSetting('rop_password'))setSettingVal('rop_password','rop2024');
+  const mc=s.getSheetByName('metrics_config');
+  if(mc.getLastRow()<2){
+    [['m_revenue','Выручка','💰','currency','sum',true,true,0,true],
+     ['m_leads','Лиды','🎯','number','sum',true,true,1,true],
+     ['m_requests','Заявки','📋','number','sum',true,true,2,true],
+     ['m_payments','Оплаты','💳','number','sum',true,true,3,true],
+     ['m_cards','Новые карты','🆕','number','sum',true,true,4,true],
+     ['m_online','Онлайн встречи','📹','number','sum',true,false,5,true],
+     ['m_calls','Звонки','📞','number','sum',true,true,6,true],
+     ['m_overdue','Просрочка','⚠️','number','sum',false,false,7,true],
+     ['m_talktime','Время разговора','⏱','time','avg',true,false,8,true]
+    ].forEach(r=>mc.appendRow(r));
+  }
+  const cc=s.getSheetByName('conversions_config');
+  if(cc.getLastRow()<2){
+    cc.appendRow(['cv1','CV лид → заявка','m_requests','m_leads',false,true]);
+    cc.appendRow(['cv2','CV заявка → оплата','m_payments','m_requests',false,true]);
+  }
+}
+function getSetting(key){const sh=SS().getSheetByName('settings');if(!sh||sh.getLastRow()<2)return null;const d=sh.getDataRange().getValues();for(let i=1;i<d.length;i++)if(d[i][0]===key)return d[i][1];return null;}
+function setSettingVal(key,val){const sh=SS().getSheetByName('settings');if(!sh)return;const d=sh.getDataRange().getValues();for(let i=1;i<d.length;i++){if(d[i][0]===key){sh.getRange(i+1,2).setValue(val);return;}}sh.appendRow([key,val]);}
+function sheetRows(name){const sh=SS().getSheetByName(name);if(!sh||sh.getLastRow()<2)return[];const[h,...rows]=sh.getDataRange().getValues();return rows.map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]])));}
+function respond(data){return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);}
+function ok(data){return respond({ok:true,...data});}
+function fail(msg){return respond({ok:false,error:msg});}
+
+function doGet(e){
+  try{
+    initSheets();const a=(e.parameter||{}).action||'getAll';
+    if(a==='ping')return ok({version:'3.1'});
+    if(a==='getAll')return ok({
+      managers:sheetRows('managers').filter(m=>m.active!==false&&m.active!=='FALSE'),
+      metrics:sheetRows('metrics_config').filter(m=>m.active!==false&&m.active!=='FALSE'),
+      factRows:sheetRows('fact_rows'),factMetrics:sheetRows('fact_metrics'),
+      plans:sheetRows('plans'),convs:sheetRows('conversions_config').filter(c=>c.active!==false&&c.active!=='FALSE'),
+      convPlans:sheetRows('conversion_plans'),activityLog:sheetRows('activity_log'),
+      ropPassword:getSetting('rop_password')||'rop2024'
+    });
+    return fail('Unknown: '+a);
+  }catch(ex){return fail(ex.message);}
+}
+function doPost(e){
+  try{
+    initSheets();const b=JSON.parse(e.postData.contents);const a=b.action;
+    if(a==='updateMetric')return doUpdateMetric(b);
+    if(a==='createFactRow')return doCreateRow(b);
+    if(a==='setAbsent')return doSetAbsent(b);
+    if(a==='savePlans')return doSavePlans(b);
+    if(a==='saveMetrics')return doSaveMetrics(b);
+    if(a==='saveManagers')return doSaveManagers(b);
+    if(a==='saveConversions')return doSaveConversions(b);
+    if(a==='saveConversionPlans')return doSaveConvPlans(b);
+    if(a==='distributeMonthlyPlan')return doDistribute(b);
+    if(a==='sendReminder')return doSendReminder(b);
+    if(a==='changePassword')return doChangePwd(b);
+    return fail('Unknown: '+a);
+  }catch(ex){return fail(ex.message);}
+}
+function doUpdateMetric(b){
+  const sh=SS().getSheetByName('fact_metrics');const d=sh.getDataRange().getValues();const h=d[0];
+  const ri=h.indexOf('row_id'),mi=h.indexOf('metric_id'),vi=h.indexOf('value'),ui=h.indexOf('updated_at');
+  let oldV=null,found=false;
+  for(let i=1;i<d.length;i++){if(String(d[i][ri])===String(b.row_id)&&String(d[i][mi])===String(b.metric_id)){oldV=d[i][vi];sh.getRange(i+1,vi+1).setValue(b.value);sh.getRange(i+1,ui+1).setValue(new Date().toISOString());found=true;break;}}
+  if(!found)sh.appendRow([b.row_id,b.metric_id,b.value,new Date().toISOString()]);
+  SS().getSheetByName('activity_log').appendRow(['log_'+Date.now(),new Date().toISOString(),b.user,b.manager_id,b.row_id,b.metric_id,getMetricName(b.metric_id),oldV,b.value]);
+  return ok({updated:found});
+}
+function getMetricName(mid){const r=sheetRows('metrics_config').find(m=>m.metric_id===mid);return r?r.name:mid;}
+function doCreateRow(b){const sh=SS().getSheetByName('fact_rows');const row_id=b.date+'_'+b.manager_id;const d=sh.getDataRange().getValues();for(let i=1;i<d.length;i++)if(String(d[i][0])===row_id)return ok({row_id,existed:true});sh.appendRow([row_id,b.date,b.manager_id,b.status||'active']);return ok({row_id,existed:false});}
+function doSetAbsent(b){const sh=SS().getSheetByName('fact_rows');const row_id=b.date+'_'+b.manager_id;const d=sh.getDataRange().getValues();for(let i=1;i<d.length;i++){if(String(d[i][0])===row_id){sh.getRange(i+1,4).setValue(b.status);return ok({row_id,updated:true});}}sh.appendRow([row_id,b.date,b.manager_id,b.status]);return ok({row_id,created:true});}
+function doSavePlans(b){
+  const sh=SS().getSheetByName('plans');const d=sh.getLastRow()<2?[]:sh.getRange(2,1,sh.getLastRow()-1,6).getValues();
+  (b.plans||[]).forEach(p=>{const pid=[p.period_type,p.date,p.manager_id,p.metric_id].join('_');let found=false;for(let i=0;i<d.length;i++){if(String(d[i][0])===pid){sh.getRange(i+2,6).setValue(p.planned_value);found=true;break;}}if(!found){sh.appendRow([pid,p.period_type,p.date,p.manager_id,p.metric_id,p.planned_value]);d.push([pid,p.period_type,p.date,p.manager_id,p.metric_id,p.planned_value]);}});
+  return ok({});
+}
+function doSaveMetrics(b){const sh=SS().getSheetByName('metrics_config');sh.clearContents();sh.appendRow(['metric_id','name','emoji','type','aggregation','is_positive','required','sort_order','active']);(b.metrics||[]).forEach((m,i)=>sh.appendRow([m.metric_id,m.name,m.emoji||'📊',m.type||'number',m.aggregation||'sum',m.is_positive!==false,m.required!==false,i,m.active!==false]));return ok({});}
+function doSaveManagers(b){const sh=SS().getSheetByName('managers');sh.clearContents();sh.appendRow(['manager_id','name','email','active']);(b.managers||[]).forEach(m=>sh.appendRow([m.manager_id,m.name,m.email||'',m.active!==false]));return ok({});}
+function doSaveConversions(b){const sh=SS().getSheetByName('conversions_config');sh.clearContents();sh.appendRow(['conversion_id','name','numerator_metric','denominator_metric','is_inverse','active']);(b.conversions||[]).forEach(c=>sh.appendRow([c.conversion_id,c.name,c.numerator_metric,c.denominator_metric,c.is_inverse||false,c.active!==false]));return ok({});}
+function doSaveConvPlans(b){const sh=SS().getSheetByName('conversion_plans');sh.clearContents();sh.appendRow(['cp_id','period','manager_id','conversion_id','planned_value']);(b.plans||[]).forEach(p=>sh.appendRow([[p.period,p.manager_id,p.conversion_id].join('_'),p.period,p.manager_id,p.conversion_id,p.planned_value]));return ok({});}
+function doDistribute(b){
+  const[yr,mo]=b.month.split('-').map(Number);const days=new Date(yr,mo,0).getDate();const work=[];
+  for(let d=1;d<=days;d++){const dt=new Date(yr,mo-1,d);if(dt.getDay()===0||dt.getDay()===6)continue;const ds=b.month+'-'+String(d).padStart(2,'0');if((b.absent_dates||[]).includes(ds))continue;work.push(ds);}
+  if(!work.length)return fail('Нет рабочих дней');
+  const perDay=b.total_value/work.length;
+  return doSavePlans({plans:work.map((date,i)=>({period_type:'day',date,manager_id:b.manager_id,metric_id:b.metric_id,planned_value:i===work.length-1?Math.round(b.total_value-Math.round(perDay)*(work.length-1)):Math.round(perDay)}))});
+}
+function doSendReminder(b){
+  const mgrs=sheetRows('managers');let sent=0;
+  (b.manager_ids||[]).forEach(mid=>{const m=mgrs.find(x=>x.manager_id===mid);if(!m||!m.email)return;
+    try{GmailApp.sendEmail(m.email,'⚠️ Не заполнены метрики за '+b.date,'',{htmlBody:'<h2>📊 Метрики РП</h2><p>Добрый день, <b>'+m.name+'</b>!</p><p>За <b>'+b.date+'</b> метрики не заполнены.</p><a href="'+b.crm_url+'" style="background:#2563eb;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;margin-top:8px">Открыть →</a>'});sent++;}catch(ex){}
+  });
+  return ok({sent});
+}
+function doChangePwd(b){setSettingVal('rop_password',b.new_password);return ok({});}`;
+</script></body></html>
